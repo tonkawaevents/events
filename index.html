@@ -182,9 +182,11 @@ function startPage() {
   function teamList() {
     var seen = {}, out = [];
     EVENTS.forEach(function (e) { (e.g || []).forEach(function (g) { if (!seen[g]) { seen[g] = true; out.push(g); } }); });
+    // by sport, then HS before MH, then all, girls, boys: HS Wrestling, HS Girls Wrestling, HS Boys Wrestling, MH Wrestling…
     var rank = function (g) { return /^HS\b/.test(g) ? 0 : /^MH\b/.test(g) ? 1 : 2; };
-    var sport = function (g) { return g.replace(/^(HS|MH)\s+/, ''); };
-    return out.sort(function (a, b) { return sport(a) < sport(b) ? -1 : sport(a) > sport(b) ? 1 : rank(a) - rank(b); });
+    var sex = function (g) { return /^(HS\s+|MH\s+)?Girls\s/.test(g) ? 1 : /^(HS\s+|MH\s+)?Boys\s/.test(g) ? 2 : 0; };
+    var sport = function (g) { return g.replace(/^(HS|MH)\s+/, '').replace(/^(Girls|Boys)\s+/, ''); };
+    return out.sort(function (a, b) { return sport(a) < sport(b) ? -1 : sport(a) > sport(b) ? 1 : rank(a) - rank(b) || sex(a) - sex(b); });
   }
   // Phones: short sport names so a label fits a day box ("HS Bball", "HS/MH Wrest"); the day's list shows the full name.
   var SHORT = { 'basketball': 'Bball', 'football': 'Fball', 'baseball': 'Base', 'softball': 'Soft', 'wrestling': 'Wrest', 'cross country': 'XC',
@@ -195,7 +197,7 @@ function startPage() {
       var low = one.toLowerCase();
       for (var k in SHORT) { var i = low.indexOf(k); if (i >= 0 && i + k.length === low.length) return (one.slice(0, i) + SHORT[k]).trim(); }
       return one;
-    }).join(' · ').replace(/\//g, '/\u200b'); // "HS/MH" may wrap after the slash on a narrow phone
+    }).join(' · ').replace(/(HS|MH)\//g, '$1/\u200b'); // "HS/MH" may wrap after the slash on a narrow phone; "G/B" stays together
   }
   // "@ Perry", "vs Blackwell", "Tournament @ Cleveland"; else the place.
   function brief(e) {
