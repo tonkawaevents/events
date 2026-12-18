@@ -13,11 +13,11 @@
   [hidden]{display:none !important}
   .cond{font-family:'Barlow Condensed',sans-serif;font-weight:700}
   header{background:var(--black);border-bottom:4px solid var(--orange)}
-  .hdr{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+  .hdr{max-width:1800px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:12px}
   .logo{width:40px;height:40px;border-radius:9px;background:var(--orange);color:var(--black);display:flex;align-items:center;justify-content:center;font-size:24px}
   .ttl{color:#fff;font-size:24px;line-height:1}
   .sub{color:#D6D3D1;font-size:12px;margin-top:3px}
-  main{max-width:1280px;margin:0 auto;padding:16px 20px 28px}
+  main{max-width:1800px;margin:0 auto;padding:16px 24px 28px}
   .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
   .bar select{height:42px;min-width:200px;border:1px solid #D6D3D1;border-radius:9px;padding:0 10px;font:600 15px Inter,sans-serif;background:#fff;color:var(--ink)}
   .chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
@@ -31,10 +31,10 @@
   .arrow:hover,.arrow:focus-visible{border-color:var(--orange);color:var(--orange-dk);outline:none}
   .share{font-size:13px;color:var(--muted)}
   .lnk{background:none;border:none;padding:0;color:var(--orange-dk);font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:underline}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+  .layout{display:block}
   .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
   .dh{background:#F0EEEA;padding:8px 6px;font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--muted);text-transform:uppercase;text-align:center}
-  .day{background:#fff;min-height:108px;min-width:0;padding:5px 5px 7px;display:flex;flex-direction:column;gap:3px;border:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .day{background:#fff;min-height:128px;min-width:0;padding:6px 6px 8px;display:flex;flex-direction:column;gap:4px;border:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
   .day:hover,.day:focus-visible{background:#FFF7ED;outline:none}
   .day.out{background:#F7F6F3}
   .day.out .num{color:#B5B0A8}
@@ -49,10 +49,18 @@
   .day.noschool{background:repeating-linear-gradient(135deg,#EDEBE7 0 8px,#E4E1DC 8px 16px)}
   .chip.off{background:#3F3F46;color:#fff;border:1px solid #3F3F46;letter-spacing:.3px;white-space:normal}
   .offbox{background:#3F3F46;color:#fff;font-weight:700;font-size:15px;letter-spacing:.3px;border-radius:8px;padding:10px 12px;margin:6px 0 4px}
-  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  .panel{display:none;background:#fff;border-radius:14px;padding:16px 20px 18px;position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 32px));max-height:80vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+  .panel.open{display:block}
+  .shade.open{display:block;position:fixed;inset:0;background:rgba(17,17,17,.45);z-index:19}
+  .x{display:block}
+  /* computers: each event in a day box shows its label, then the time and opponent / place */
+  .dev{display:block;min-width:0}
+  .dev-s{display:block;font-size:12px;line-height:1.3;color:var(--ink);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dev-s b{font-weight:700}
   .panel h3{margin:0 0 4px;font-size:24px}
   .ph{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .x{display:none;background:none;border:none;font-size:30px;line-height:1;cursor:pointer;color:var(--ink);padding:0 4px}
+  .x{display:block;background:none;border:none;font-size:30px;line-height:1;cursor:pointer;color:var(--ink);padding:0 4px}
+  .x:focus-visible{outline:2px solid var(--orange);border-radius:6px}
   .ev{border-top:1px solid var(--line);padding:12px 0}
   .ev:first-of-type{border-top:none}
   .ev-when{font-size:13px;font-weight:700;color:var(--orange-dk)}
@@ -72,7 +80,7 @@
   .rb{flex:1 1 260px;min-width:0}
   .loading{padding:40px 0;text-align:center;color:var(--muted);font-size:15px}
   .err{background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:14px 16px;color:#7C2D12}
-  footer{max-width:1280px;margin:0 auto;padding:0 20px 24px;font-size:13px;color:var(--muted)}
+  footer{max-width:1800px;margin:0 auto;padding:0 24px 24px;font-size:13px;color:var(--muted)}
   .shade{display:none}
   @media (max-width:860px){
     .layout{grid-template-columns:1fr}
@@ -85,10 +93,8 @@
     .more{font-size:10px}
     .chip.off{letter-spacing:0;max-height:none;font-size:10px;padding:2px 1px;text-align:center;overflow-wrap:normal}
     .dh{font-size:11px;padding:6px 2px}
-    .panel{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:78vh;border-radius:16px 16px 0 0;z-index:20;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .2s}
-    .panel.open{transform:none}
-    .x{display:block}
-    .shade.open{display:block;position:fixed;inset:0;background:rgba(17,17,17,.45);z-index:19}
+    .panel{display:block;left:0;right:0;bottom:0;top:auto;width:auto;max-height:78vh;border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .2s;visibility:hidden}
+    .panel.open{transform:none;visibility:visible}
   }
   @media (max-width:400px){
     .nav h2{font-size:21px}
@@ -135,7 +141,7 @@
 
 <script>
 /* Tonkawa HS/MH Events, for GitHub Pages (or any website).
- * The events come from the public page's script: paste its web app link (Deploy > Manage deployments) below. */
+ * The events come from the public page's script: its web app link (Deploy > Manage deployments) is below. */
 var EVENTS_URL = 'https://script.google.com/macros/s/AKfycbxK2lhsh0_GWmg9hXnT4KcHD8qlcNdLcXJrNBtsgTbUAIBgq09YerXejD-XH4BPVac/exec';
 var DATA = null;
 var START_TEAM = new URLSearchParams(location.search).get('team') || '';
@@ -191,6 +197,13 @@ function startPage() {
       return one;
     }).join(' · ').replace(/\//g, '/\u200b'); // "HS/MH" may wrap after the slash on a narrow phone
   }
+  // "@ Perry", "vs Blackwell", "Tournament @ Cleveland"; else the place.
+  function brief(e) {
+    var m = e.t.match(/\s(vs\.?|@)\s.+$/i), out = m ? m[0].trim() : '';
+    if (!out) out = e.t.replace(e.lab, '').trim() || e.loc;
+    if (/tournament/i.test(e.t) && !/tournament/i.test(out)) out = 'Tournament ' + out;
+    return out;
+  }
   function phone() { return !!(window.matchMedia && window.matchMedia('(max-width:860px)').matches); }
   function shown(e) { return (!S.team || (e.g || []).indexOf(S.team) >= 0) && (!S.home || e.h); }
   function onDay(k) {
@@ -206,7 +219,7 @@ function startPage() {
     var first = S.month + '-01', lead = dateOf(first).getDay(), start = addDays(first, -lead);
     var last = keyOf(new Date(+S.month.slice(0, 4), +S.month.slice(5, 7), 0));
     var weeks = Math.ceil((lead + +last.slice(8, 10)) / 7);
-    var small = phone(), max = small ? 2 : 3;
+    var small = phone(), max = small ? 2 : 4;
     for (var i = 0; i < weeks * 7; i++) {
       (function (k) {
         var evs = onDay(k), off = offOn(k);
@@ -214,7 +227,11 @@ function startPage() {
           'aria-label': longDate(k) + (off ? ', no school' : '') + (evs.length ? ', ' + evs.length + ' event' + (evs.length === 1 ? '' : 's') : off ? '' : ', no events') }, [
           el('span', { cls: 'num', text: String(+k.slice(8, 10)) })]);
         if (off) b.appendChild(el('span', { cls: 'chip off', title: offText(off), text: small ? 'No School' : offText(off) }));
-        evs.slice(0, max).forEach(function (e) { b.appendChild(el('span', { cls: 'chip ' + (e.h ? 'home' : 'away'), text: small ? shortLabel(e.lab) : e.lab, title: e.t })); });
+        evs.slice(0, max).forEach(function (e) {
+          var chip = el('span', { cls: 'chip ' + (e.h ? 'home' : 'away'), text: small ? shortLabel(e.lab) : e.lab, title: e.t });
+          if (small) { b.appendChild(chip); return; }
+          b.appendChild(el('span', { cls: 'dev' }, [chip, el('span', { cls: 'dev-s', title: e.t }, [el('b', { text: e.all ? (e.d === e.e ? 'All day' : 'All day') : e.tm.replace(':00', '').replace(' ', '') }), ' ' + brief(e)])]));
+        });
         if (evs.length > max) b.appendChild(el('span', { cls: 'more', text: '+' + (evs.length - max) + ' more' }));
         b.onclick = function () { S.sel = k; renderMonth(); renderPanel(true); };
         grid.appendChild(b);
@@ -250,7 +267,7 @@ function startPage() {
       p.appendChild(el('div', { cls: 'empty', text: S.team || S.home ? 'Nothing for this selection on this day.' : 'No events this day.' }));
     }
     evs.forEach(function (e) { p.appendChild(eventBox(e, false)); });
-    if (open) { p.classList.add('open'); $('shade').classList.add('open'); }
+    if (open) { p.classList.add('open'); $('shade').classList.add('open'); try { x.focus({ preventScroll: true }); } catch (e) { /* fine */ } }
   }
   function closePanel() { $('panel').classList.remove('open'); $('shade').classList.remove('open'); }
 
@@ -292,7 +309,7 @@ function startPage() {
       };
       sh.appendChild(b);
     }
-    if (S.list) renderList(); else { renderMonth(); renderPanel(false); }
+    if (S.list) renderList(); else { renderMonth(); if ($('panel').classList.contains('open')) renderPanel(false); }
   }
 
   function init() {
