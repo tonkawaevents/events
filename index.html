@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonkawa HS/MH Events</title>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--orange:#EA6A12;--orange-dk:#C2410C;--ink:#18181B;--black:#111111;--line:#E7E5E2;--muted:#57534E;--bg:#F5F4F1}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+  [hidden]{display:none !important}
+  .cond{font-family:'Barlow Condensed',sans-serif;font-weight:700}
+  header{background:var(--black);border-bottom:4px solid var(--orange)}
+  .hdr{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:9px;background:var(--orange);color:var(--black);display:flex;align-items:center;justify-content:center;font-size:24px}
+  .ttl{color:#fff;font-size:24px;line-height:1}
+  .sub{color:#D6D3D1;font-size:12px;margin-top:3px}
+  main{max-width:1280px;margin:0 auto;padding:16px 20px 28px}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
+  .bar select{height:42px;min-width:200px;border:1px solid #D6D3D1;border-radius:9px;padding:0 10px;font:600 15px Inter,sans-serif;background:#fff;color:var(--ink)}
+  .chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+  .chk input{width:18px;height:18px;accent-color:var(--orange)}
+  .btn{height:40px;padding:0 14px;border:1px solid #D6D3D1;border-radius:9px;background:#fff;font:600 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
+  .btn:hover,.btn:focus-visible{border-color:var(--orange);outline:none}
+  .btn.on{background:var(--black);border-color:var(--black);color:#fff}
+  .nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .nav h2{margin:0;min-width:190px;text-align:center;font-size:28px}
+  .arrow{width:40px;height:40px;border-radius:50%;border:1px solid #D6D3D1;background:#fff;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+  .arrow:hover,.arrow:focus-visible{border-color:var(--orange);color:var(--orange-dk);outline:none}
+  .share{font-size:13px;color:var(--muted)}
+  .lnk{background:none;border:none;padding:0;color:var(--orange-dk);font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:underline}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .dh{background:#F0EEEA;padding:8px 6px;font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--muted);text-transform:uppercase;text-align:center}
+  .day{background:#fff;min-height:108px;min-width:0;padding:5px 5px 7px;display:flex;flex-direction:column;gap:3px;border:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .day:hover,.day:focus-visible{background:#FFF7ED;outline:none}
+  .day.out{background:#F7F6F3}
+  .day.out .num{color:#B5B0A8}
+  .day.today{box-shadow:inset 0 0 0 2px var(--orange)}
+  .day.sel{background:#FFEDD5}
+  .num{font:700 14px Inter,sans-serif;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+  .day.today .num{background:var(--orange);color:var(--black)}
+  .chip{display:block;max-width:100%;font-size:11px;font-weight:700;line-height:1.2;padding:2px 5px;border-radius:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip.home{background:var(--orange);color:var(--black);border:1px solid var(--orange)}
+  .chip.away{background:#fff;color:var(--orange-dk);border:1px solid var(--orange)}
+  .more{font-size:11px;font-weight:700;color:var(--muted);padding-left:3px}
+  .day.noschool{background:repeating-linear-gradient(135deg,#EDEBE7 0 8px,#E4E1DC 8px 16px)}
+  .chip.off{background:#3F3F46;color:#fff;border:1px solid #3F3F46;letter-spacing:.3px;white-space:normal}
+  .offbox{background:#3F3F46;color:#fff;font-weight:700;font-size:15px;letter-spacing:.3px;border-radius:8px;padding:10px 12px;margin:6px 0 4px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  .panel h3{margin:0 0 4px;font-size:24px}
+  .ph{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .x{display:none;background:none;border:none;font-size:30px;line-height:1;cursor:pointer;color:var(--ink);padding:0 4px}
+  .ev{border-top:1px solid var(--line);padding:12px 0}
+  .ev:first-of-type{border-top:none}
+  .ev-when{font-size:13px;font-weight:700;color:var(--orange-dk)}
+  .ev-t{font-size:16px;font-weight:700;margin-top:2px}
+  .ev-l{font-size:14px;color:var(--muted);margin-top:2px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:20px;margin-top:6px;margin-right:6px}
+  .tag.home{background:var(--orange);color:var(--black)}
+  .tag.away{border:1px solid var(--orange);color:var(--orange-dk)}
+  .games{margin-top:8px;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.55}
+  .games b{display:block;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+  .empty{font-size:14px;color:var(--muted);padding:8px 0}
+  .list{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 18px}
+  .lm{font-size:22px;margin:14px 0 2px}
+  .row{display:flex;flex-wrap:wrap;gap:4px 16px;padding:11px 0;border-top:1px solid var(--line)}
+  .row.past{opacity:.5}
+  .rd{width:120px;flex-shrink:0;font-size:18px;color:var(--orange-dk);line-height:1.2}
+  .rb{flex:1 1 260px;min-width:0}
+  .loading{padding:40px 0;text-align:center;color:var(--muted);font-size:15px}
+  .err{background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:14px 16px;color:#7C2D12}
+  footer{max-width:1280px;margin:0 auto;padding:0 20px 24px;font-size:13px;color:var(--muted)}
+  .shade{display:none}
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr}
+    .nav{margin-left:0;width:100%;justify-content:space-between}
+    .nav h2{min-width:0;font-size:24px}
+    .bar select{flex:1 1 200px}
+    .day{min-height:76px;padding:3px 2px 5px}
+    .num{font-size:13px;width:22px;height:22px}
+    .chip{font-size:10px;padding:1px 3px;white-space:normal;max-height:3.7em;overflow-wrap:normal}
+    .more{font-size:10px}
+    .chip.off{letter-spacing:0;max-height:none;font-size:10px;padding:2px 1px;text-align:center;overflow-wrap:normal}
+    .dh{font-size:11px;padding:6px 2px}
+    .panel{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:78vh;border-radius:16px 16px 0 0;z-index:20;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .2s}
+    .panel.open{transform:none}
+    .x{display:block}
+    .shade.open{display:block;position:fixed;inset:0;background:rgba(17,17,17,.45);z-index:19}
+  }
+  @media (max-width:400px){
+    .nav h2{font-size:21px}
+    .ttl{font-size:21px}
+    .arrow{width:36px;height:36px}
+  }
+  @media (max-width:340px){ /* the smallest phones */
+    .day{padding:3px 1px 5px}
+    .chip,.chip.off{font-size:9px;padding:1px 2px}
+  }
+  @media (prefers-reduced-motion: reduce){.panel{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr">
+    <div class="logo cond" aria-hidden="true">T</div>
+    <div><div class="ttl cond">Tonkawa HS/MH Events</div><div class="sub">Games, meets and performances</div></div>
+  </div>
+</header>
+<main>
+  <div id="msg" class="err" hidden></div>
+  <div class="bar" id="bar">
+    <label class="sr" for="team" style="position:absolute;left:-9999px">Team</label>
+    <select id="team" aria-label="Team"></select>
+    <label class="chk"><input type="checkbox" id="home"> Home events only</label>
+    <button type="button" class="btn" id="listbtn" hidden>List</button>
+    <span class="share" id="share" hidden></span>
+    <div class="nav" id="nav">
+      <button type="button" class="arrow" id="prev" aria-label="Previous month">‹</button>
+      <h2 class="cond" id="month"></h2>
+      <button type="button" class="arrow" id="next" aria-label="Next month">›</button>
+      <button type="button" class="btn" id="todaybtn">Today</button>
+    </div>
+  </div>
+  <div class="layout" id="cal">
+    <div class="grid" id="grid" role="grid" aria-label="Calendar"></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <div class="list" id="list" hidden></div>
+</main>
+<div class="shade" id="shade"></div>
+<footer id="foot"></footer>
+
+<script>
+/* Tonkawa HS/MH Events, for GitHub Pages (or any website).
+ * The events come from the public page's script: paste its web app link (Deploy > Manage deployments) below. */
+var EVENTS_URL = 'https://script.google.com/macros/s/AKfycbxK2lhsh0_GWmg9hXnT4KcHD8qlcNdLcXJrNBtsgTbUAIBgq09YerXejD-XH4BPVac/exec';
+var DATA = null;
+var START_TEAM = new URLSearchParams(location.search).get('team') || '';
+var PAGE_URL = location.origin + location.pathname;
+</script>
+<script>
+function startPage() {
+  var DOWS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var S = { team: '', home: false, month: '', sel: '', list: false };
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k]; else if (k === 'cls') n.className = attrs[k]; else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function pad(n) { return ('0' + n).slice(-2); }
+  function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dateOf(k) { return new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)); }
+  function addDays(k, n) { var d = dateOf(k); d.setDate(d.getDate() + n); return keyOf(d); }
+  function longDate(k) { return dateOf(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
+  function shortDate(k) { return dateOf(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function monthTitle(mk) { return dateOf(mk + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); }
+  function shiftMonth(mk, n) { var d = dateOf(mk + '-01'); d.setMonth(d.getMonth() + n); return keyOf(d).slice(0, 7); }
+
+  var ALL = (DATA && DATA.events) || [];
+  var EVENTS = ALL.filter(function (e) { return !e.off; });
+  var OFF = ALL.filter(function (e) { return e.off; }); // no-school days: shown whatever team is picked
+  // "NO SCHOOL – PD Day", "NO SCHOOL – Christmas Break", or just "NO SCHOOL"
+  function offText(off) { return 'NO SCHOOL' + (/^no school$/i.test(off.t) ? '' : ' – ' + off.t); }
+  function offOn(k) { return OFF.filter(function (e) { return e.d <= k && e.e >= k; })[0] || null; }
+  var TODAY = (DATA && DATA.today) || keyOf(new Date());
+
+  // Teams in the dropdown: every team schedule an event is filed under; high school first, then by sport.
+  function teamList() {
+    var seen = {}, out = [];
+    EVENTS.forEach(function (e) { (e.g || []).forEach(function (g) { if (!seen[g]) { seen[g] = true; out.push(g); } }); });
+    var rank = function (g) { return /^HS\b/.test(g) ? 0 : /^MH\b/.test(g) ? 1 : 2; };
+    var sport = function (g) { return g.replace(/^(HS|MH)\s+/, ''); };
+    return out.sort(function (a, b) { return sport(a) < sport(b) ? -1 : sport(a) > sport(b) ? 1 : rank(a) - rank(b); });
+  }
+  // Phones: short sport names so a label fits a day box ("HS Bball", "HS/MH Wrest"); the day's list shows the full name.
+  var SHORT = { 'basketball': 'Bball', 'football': 'Fball', 'baseball': 'Base', 'softball': 'Soft', 'wrestling': 'Wrest', 'cross country': 'XC',
+    'track': 'Track', 'cheer': 'Cheer', 'marching band': 'March Band', 'band': 'Band', 'vocal': 'Vocal', 'academic team': 'Acad', 'student council': 'StuCo',
+    'native american club': 'NAC', 'volleyball': 'Vball', 'soccer': 'Soccer', 'golf': 'Golf' };
+  function shortLabel(lab) {
+    return lab.split(' · ').map(function (one) {
+      var low = one.toLowerCase();
+      for (var k in SHORT) { var i = low.indexOf(k); if (i >= 0 && i + k.length === low.length) return (one.slice(0, i) + SHORT[k]).trim(); }
+      return one;
+    }).join(' · ').replace(/\//g, '/\u200b'); // "HS/MH" may wrap after the slash on a narrow phone
+  }
+  function phone() { return !!(window.matchMedia && window.matchMedia('(max-width:860px)').matches); }
+  function shown(e) { return (!S.team || (e.g || []).indexOf(S.team) >= 0) && (!S.home || e.h); }
+  function onDay(k) {
+    return EVENTS.filter(function (e) { return shown(e) && e.d <= k && e.e >= k; })
+      .sort(function (a, b) { return (a.all ? -1 : a.m) - (b.all ? -1 : b.m); });
+  }
+
+  /* ---------- month ---------- */
+  function renderMonth() {
+    $('month').textContent = monthTitle(S.month);
+    var grid = clear($('grid'));
+    DOWS.forEach(function (d) { grid.appendChild(el('div', { cls: 'dh', role: 'columnheader', text: d })); });
+    var first = S.month + '-01', lead = dateOf(first).getDay(), start = addDays(first, -lead);
+    var last = keyOf(new Date(+S.month.slice(0, 4), +S.month.slice(5, 7), 0));
+    var weeks = Math.ceil((lead + +last.slice(8, 10)) / 7);
+    var small = phone(), max = small ? 2 : 3;
+    for (var i = 0; i < weeks * 7; i++) {
+      (function (k) {
+        var evs = onDay(k), off = offOn(k);
+        var b = el('button', { type: 'button', cls: 'day' + (k.slice(0, 7) === S.month ? '' : ' out') + (k === TODAY ? ' today' : '') + (k === S.sel ? ' sel' : '') + (off ? ' noschool' : ''),
+          'aria-label': longDate(k) + (off ? ', no school' : '') + (evs.length ? ', ' + evs.length + ' event' + (evs.length === 1 ? '' : 's') : off ? '' : ', no events') }, [
+          el('span', { cls: 'num', text: String(+k.slice(8, 10)) })]);
+        if (off) b.appendChild(el('span', { cls: 'chip off', title: offText(off), text: small ? 'No School' : offText(off) }));
+        evs.slice(0, max).forEach(function (e) { b.appendChild(el('span', { cls: 'chip ' + (e.h ? 'home' : 'away'), text: small ? shortLabel(e.lab) : e.lab, title: e.t })); });
+        if (evs.length > max) b.appendChild(el('span', { cls: 'more', text: '+' + (evs.length - max) + ' more' }));
+        b.onclick = function () { S.sel = k; renderMonth(); renderPanel(true); };
+        grid.appendChild(b);
+      })(addDays(start, i));
+    }
+  }
+
+  /* ---------- one day's events ---------- */
+  function eventBox(e, withDate) {
+    var when = e.all ? (e.d === e.e ? 'All day' : shortDate(e.d) + ' – ' + shortDate(e.e)) : e.tm;
+    var box = el('div', { cls: 'ev' }, [
+      el('div', { cls: 'ev-when', text: (withDate && !e.all ? shortDate(e.d) + ' · ' : withDate && e.d === e.e ? shortDate(e.d) + ' · ' : '') + when }),
+      el('div', { cls: 'ev-t', text: e.t }),
+      e.loc ? el('div', { cls: 'ev-l', text: e.loc }) : null,
+      el('span', { cls: 'tag ' + (e.h ? 'home' : 'away'), text: e.h ? 'HOME' : 'AWAY' }),
+      el('span', { cls: 'tag away', style: 'border-color:#D6D3D1;color:var(--muted)', text: e.lab })
+    ]);
+    if (e.desc) {
+      var lines = e.desc.split('\n').filter(Boolean), g = el('div', { cls: 'games' }, [el('b', { text: 'Game times' })]);
+      lines.forEach(function (l) { if (l !== 'Game times') g.appendChild(el('div', { text: l.replace(/^Game times:\s*/, '') })); });
+      box.appendChild(g);
+    }
+    return box;
+  }
+  function renderPanel(open) {
+    var p = clear($('panel')), k = S.sel || TODAY, evs = onDay(k);
+    var x = el('button', { type: 'button', cls: 'x', 'aria-label': 'Close', text: '×' });
+    x.onclick = closePanel;
+    p.appendChild(el('div', { cls: 'ph' }, [el('h3', { cls: 'cond', text: longDate(k) }), x]));
+    var off = offOn(k);
+    if (off) p.appendChild(el('div', { cls: 'offbox', text: offText(off) }));
+    if (!evs.length) {
+      p.appendChild(el('div', { cls: 'empty', text: S.team || S.home ? 'Nothing for this selection on this day.' : 'No events this day.' }));
+    }
+    evs.forEach(function (e) { p.appendChild(eventBox(e, false)); });
+    if (open) { p.classList.add('open'); $('shade').classList.add('open'); }
+  }
+  function closePanel() { $('panel').classList.remove('open'); $('shade').classList.remove('open'); }
+
+  /* ---------- a team's season as a list ---------- */
+  function renderList() {
+    var box = clear($('list')), evs = EVENTS.filter(shown), cur = '';
+    if (!evs.length) box.appendChild(el('div', { cls: 'empty', text: 'No events listed yet.' }));
+    evs.forEach(function (e) {
+      var mk = e.d.slice(0, 7);
+      if (mk !== cur) { cur = mk; box.appendChild(el('div', { cls: 'lm cond', text: monthTitle(mk) })); }
+      var when = e.all ? (e.d === e.e ? 'All day' : 'Through ' + shortDate(e.e)) : e.tm;
+      var games = e.desc ? e.desc.split('\n').filter(function (l) { return l && l !== 'Game times'; }).map(function (l) { return l.replace(/^Game times:\s*/, ''); }).join(' · ') : '';
+      box.appendChild(el('div', { cls: 'row' + (e.e < TODAY ? ' past' : '') }, [
+        el('div', { cls: 'rd cond', text: shortDate(e.d) }),
+        el('div', { cls: 'rb' }, [
+          el('div', { cls: 'ev-t', style: 'margin:0', text: e.t }),
+          el('div', { cls: 'ev-l', text: [when, e.loc, e.h ? 'Home' : 'Away'].filter(Boolean).join(' · ') }),
+          games ? el('div', { cls: 'ev-l', text: 'Game times: ' + games }) : null
+        ])
+      ]));
+    });
+  }
+
+  /* ---------- page ---------- */
+  function render() {
+    $('listbtn').hidden = !S.team;
+    if (!S.team) S.list = false;
+    $('listbtn').textContent = S.list ? 'Calendar' : 'List';
+    $('cal').hidden = S.list; $('nav').hidden = S.list; $('list').hidden = !S.list;
+    var sh = clear($('share'));
+    sh.hidden = !S.team || !PAGE_URL;
+    if (S.team && PAGE_URL) {
+      var link = PAGE_URL + '?team=' + encodeURIComponent(S.team);
+      var b = el('button', { type: 'button', cls: 'lnk', text: 'Copy link to this schedule' });
+      b.onclick = function () {
+        var done = function () { b.textContent = 'Link copied'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { window.prompt('Copy this link:', link); });
+        else window.prompt('Copy this link:', link);
+      };
+      sh.appendChild(b);
+    }
+    if (S.list) renderList(); else { renderMonth(); renderPanel(false); }
+  }
+
+  function init() {
+    if (!DATA || DATA.error) {
+      $('msg').hidden = false;
+      $('msg').textContent = 'The events calendar isn\'t available right now. Please try again later.';
+      $('bar').hidden = true; $('cal').hidden = true;
+      return;
+    }
+    var teams = teamList(), sel = $('team');
+    sel.appendChild(el('option', { value: '', text: 'All teams' }));
+    teams.forEach(function (t) { sel.appendChild(el('option', { value: t, text: t })); });
+    if (START_TEAM && teams.indexOf(START_TEAM) >= 0) S.team = START_TEAM;
+    sel.value = S.team;
+    S.month = TODAY.slice(0, 7);
+    S.sel = TODAY;
+    sel.onchange = function () {
+      S.team = sel.value; render();
+      try { history.replaceState(null, '', PAGE_URL + (S.team ? '?team=' + encodeURIComponent(S.team) : '')); } catch (e) { /* fine */ }
+    };
+    $('home').onchange = function () { S.home = $('home').checked; render(); };
+    $('listbtn').onclick = function () { S.list = !S.list; render(); };
+    $('prev').onclick = function () { S.month = shiftMonth(S.month, -1); render(); };
+    $('next').onclick = function () { S.month = shiftMonth(S.month, 1); render(); };
+    $('todaybtn').onclick = function () { S.month = TODAY.slice(0, 7); S.sel = TODAY; render(); };
+    $('shade').onclick = closePanel;
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closePanel(); });
+    $('foot').textContent = 'Tonkawa Public Schools · Updated ' + (DATA.updated || '') + ' · Times and places can change; check back before you go.';
+    render();
+  }
+  init();
+}
+// Load the events, then draw the page.
+(function () {
+  var msg = document.getElementById('msg');
+  msg.hidden = false; msg.className = 'loading'; msg.textContent = 'Loading events…';
+  var url = EVENTS_URL + (EVENTS_URL.indexOf('?') >= 0 ? '&' : '?') + 'format=json';
+  fetch(url, { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
+    DATA = d; msg.hidden = true; msg.className = 'err'; startPage();
+  }).catch(function () {
+    DATA = { error: 'load' }; msg.className = 'err'; startPage();
+  });
+})();
+</script>
+</body>
+</html>
