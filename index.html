@@ -82,28 +82,59 @@
   .err{background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:14px 16px;color:#7C2D12}
   footer{max-width:1800px;margin:0 auto;padding:0 24px 24px;font-size:13px;color:var(--muted)}
   .shade{display:none}
+  /* phone-only pieces (hidden on computers) */
+  .ptop,.dtitle,.dfoot,.dclose{display:none}
   @media (max-width:860px){
-    .layout{grid-template-columns:1fr}
-    .nav{margin-left:0;width:100%;justify-content:space-between}
-    .nav h2{min-width:0;font-size:24px}
-    .bar select{flex:1 1 200px}
-    .day{min-height:76px;padding:3px 2px 5px}
-    .num{font-size:13px;width:22px;height:22px}
-    .chip{font-size:10px;padding:1px 3px;white-space:normal;max-height:3.7em;overflow-wrap:normal}
-    .more{font-size:10px}
-    .chip.off{letter-spacing:0;max-height:none;font-size:10px;padding:2px 1px;text-align:center;overflow-wrap:normal}
-    .dh{font-size:11px;padding:6px 2px}
+    /* Phones look like a phone calendar app (Stony, Dec 18): a thin top bar, the month filling the screen edge to edge,
+       thin grid lines, and each event as a small one-line colored bar. Teams and filters are in the ☰ menu. */
+    header,footer{display:none}
+    body{background:#fff}
+    main{padding:0}
+    .ptop{display:flex;align-items:center;gap:2px;height:56px;padding:0 6px 0 4px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+    .pbtn{width:44px;height:44px;border:none;background:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;padding:0;font-size:26px;line-height:1}
+    .pbtn:active,.pbtn:focus-visible{background:#F0EEEA;outline:none}
+    .pbtn.sm{width:34px;font-size:28px;color:var(--muted)}
+    .ptitle{flex:1;min-width:0;padding-left:2px;cursor:pointer}
+    .pbrand{font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--orange-dk);text-transform:uppercase;line-height:1.1}
+    .pmonth{font-size:23px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pfilter{font-size:11px;font-weight:700;color:var(--orange-dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ptoday{position:relative}
+    .ptoday i{display:block;width:22px;height:22px;border:2px solid var(--ink);border-top-width:5px;border-radius:4px;font:700 10px/15px Inter,sans-serif;font-style:normal;text-align:center}
+    /* the ☰ menu: slides in from the left */
+    .bar{position:fixed;z-index:30;left:0;top:0;bottom:0;width:min(320px,86vw);margin:0;background:#fff;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:14px;padding:18px 18px 20px;
+      box-shadow:8px 0 40px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .2s;visibility:hidden;overflow:auto}
+    .bar.open{transform:none;visibility:visible}
+    .dtitle{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+    .dtitle .logo{width:34px;height:34px;font-size:20px}
+    .dtitle .ttl{color:var(--ink);font-size:21px}
+    .bar select{width:100%;flex:none}
+    .bar .nav{display:none}
+    .bar .btn,.share{align-self:flex-start}
+    .dclose{display:block;margin-top:auto;height:44px;border-radius:10px;border:none;background:var(--black);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+    .dfoot{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+    /* the month: fills the screen below the top bar */
+    .grid{border:none;border-radius:0;gap:0;background:#fff;height:calc(100vh - 56px);height:calc(100dvh - 56px);grid-template-rows:22px}
+    .dh{background:#fff;font-size:11px;font-weight:600;letter-spacing:0;padding:4px 0 0;color:var(--muted);border-bottom:1px solid var(--line)}
+    .day{min-height:0;overflow:hidden;padding:2px 1px 0;gap:1px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);align-items:stretch}
+    .day:nth-child(7n){border-right:none}
+    .day.out{background:#fff}
+    .day.out .num{color:#B5B0A8}
+    .day.today{box-shadow:none}
+    .day.sel{background:#FFF4EA}
+    .num{font:600 12px Inter,sans-serif;width:20px;height:20px;margin:0 auto 1px;flex:none}
+    .chip{font-size:9.5px;font-weight:600;line-height:1.25;padding:1px 2px;border-radius:3px;white-space:nowrap;text-overflow:clip;max-height:none;flex:none}
+    .chip.away{background:#FFF7ED}
+    .chip.off{font-size:9.5px;font-weight:700;letter-spacing:0;padding:1px 2px;white-space:normal;text-align:center;line-height:1.15} /* "No School" never cut off */
+    .more{font-size:9.5px;line-height:1.2;padding-left:2px;flex:none}
+    .day.noschool{background:repeating-linear-gradient(135deg,#F2F0EC 0 7px,#E9E6E1 7px 14px)}
+    .list{border:none;border-radius:0;padding:4px 14px 20px}
     .panel{display:block;left:0;right:0;bottom:0;top:auto;width:auto;max-height:78vh;border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .2s;visibility:hidden}
     .panel.open{transform:none;visibility:visible}
   }
-  @media (max-width:400px){
-    .nav h2{font-size:21px}
-    .ttl{font-size:21px}
-    .arrow{width:36px;height:36px}
-  }
+  @media (max-width:860px) and (prefers-reduced-motion: reduce){.bar{transition:none}}
   @media (max-width:340px){ /* the smallest phones */
-    .day{padding:3px 1px 5px}
-    .chip,.chip.off{font-size:9px;padding:1px 2px}
+    .chip,.chip.off,.more{font-size:9px}
+    .pmonth{font-size:21px}
   }
   @media (prefers-reduced-motion: reduce){.panel{transition:none}}
 </style>
@@ -116,8 +147,16 @@
   </div>
 </header>
 <main>
+  <div class="ptop" id="ptop">
+    <button type="button" class="pbtn" id="menubtn" aria-label="Teams and filters" aria-controls="bar" aria-expanded="false">☰</button>
+    <div class="ptitle" id="ptitle"><div class="pbrand">Tonkawa HS/MH Events</div><div class="pmonth cond" id="pmonth"></div><div class="pfilter" id="pfilter" hidden></div></div>
+    <button type="button" class="pbtn sm" id="pprev" aria-label="Previous month">‹</button>
+    <button type="button" class="pbtn sm" id="pnext" aria-label="Next month">›</button>
+    <button type="button" class="pbtn ptoday" id="ptoday" aria-label="Go to today"><i id="ptodaynum"></i></button>
+  </div>
   <div id="msg" class="err" hidden></div>
   <div class="bar" id="bar">
+    <div class="dtitle"><div class="logo cond" aria-hidden="true">T</div><div class="ttl cond">Tonkawa HS/MH Events</div></div>
     <label class="sr" for="team" style="position:absolute;left:-9999px">Team</label>
     <select id="team" aria-label="Team"></select>
     <label class="chk"><input type="checkbox" id="home"> Home events only</label>
@@ -129,6 +168,8 @@
       <button type="button" class="arrow" id="next" aria-label="Next month">›</button>
       <button type="button" class="btn" id="todaybtn">Today</button>
     </div>
+    <div class="dfoot" id="dfoot"></div>
+    <button type="button" class="dclose" id="dclose">Done</button>
   </div>
   <div class="layout" id="cal">
     <div class="grid" id="grid" role="grid" aria-label="Calendar"></div>
@@ -217,11 +258,15 @@ function startPage() {
   function renderMonth() {
     $('month').textContent = monthTitle(S.month);
     var grid = clear($('grid'));
-    DOWS.forEach(function (d) { grid.appendChild(el('div', { cls: 'dh', role: 'columnheader', text: d })); });
+    var small = phone();
+    DOWS.forEach(function (d) { grid.appendChild(el('div', { cls: 'dh', role: 'columnheader', 'aria-label': d, text: small ? d.charAt(0) : d })); });
     var first = S.month + '-01', lead = dateOf(first).getDay(), start = addDays(first, -lead);
     var last = keyOf(new Date(+S.month.slice(0, 4), +S.month.slice(5, 7), 0));
     var weeks = Math.ceil((lead + +last.slice(8, 10)) / 7);
-    var small = phone(), max = small ? 2 : 4;
+    // Phones: the weeks share the screen's height; as many one-line bars as fit in a day (about 16px each).
+    grid.style.gridTemplateRows = small ? '22px repeat(' + weeks + ', minmax(0, 1fr))' : '';
+    var rowH = ((window.innerHeight || 700) - 56 - 22) / weeks;
+    var max = small ? Math.max(2, Math.min(6, Math.floor((rowH - 24) / 15))) : 4;
     for (var i = 0; i < weeks * 7; i++) {
       (function (k) {
         var evs = onDay(k), off = offOn(k);
@@ -229,13 +274,14 @@ function startPage() {
           'aria-label': longDate(k) + (off ? ', no school' : '') + (evs.length ? ', ' + evs.length + ' event' + (evs.length === 1 ? '' : 's') : off ? '' : ', no events') }, [
           el('span', { cls: 'num', text: String(+k.slice(8, 10)) })]);
         if (off) b.appendChild(el('span', { cls: 'chip off', title: offText(off), text: small ? 'No School' : offText(off) }));
-        evs.slice(0, max).forEach(function (e) {
+        var room = off ? max - 1 : max, cut = evs.length > room ? room - 1 : room; // the last line says "+N"
+        evs.slice(0, cut).forEach(function (e) {
           var chip = el('span', { cls: 'chip ' + (e.h ? 'home' : 'away'), text: small ? shortLabel(e.lab) : e.lab, title: e.t });
           if (small) { b.appendChild(chip); return; }
           b.appendChild(el('span', { cls: 'dev' }, [chip, el('span', { cls: 'dev-s', title: e.t }, [el('b', { text: e.all ? (e.d === e.e ? 'All day' : 'All day') : e.tm.replace(':00', '').replace(' ', '') }), ' ' + brief(e)])]));
         });
-        if (evs.length > max) b.appendChild(el('span', { cls: 'more', text: '+' + (evs.length - max) + ' more' }));
-        b.onclick = function () { S.sel = k; renderMonth(); renderPanel(true); };
+        if (evs.length > cut) b.appendChild(el('span', { cls: 'more', text: '+' + (evs.length - cut) + (small ? '' : ' more') }));
+        b.onclick = function () { if (swiped) return; S.sel = k; renderMonth(); renderPanel(true); };
         grid.appendChild(b);
       })(addDays(start, i));
     }
@@ -271,7 +317,11 @@ function startPage() {
     evs.forEach(function (e) { p.appendChild(eventBox(e, false)); });
     if (open) { p.classList.add('open'); $('shade').classList.add('open'); try { x.focus({ preventScroll: true }); } catch (e) { /* fine */ } }
   }
-  function closePanel() { $('panel').classList.remove('open'); $('shade').classList.remove('open'); }
+  function closePanel() { $('panel').classList.remove('open'); closeMenu(); }
+  // Phones: the ☰ menu (team, home only, list, copy link)
+  function openMenu() { $('bar').classList.add('open'); $('shade').classList.add('open'); $('menubtn').setAttribute('aria-expanded', 'true'); try { $('team').focus({ preventScroll: true }); } catch (e) { /* fine */ } }
+  function closeMenu() { $('bar').classList.remove('open'); $('menubtn').setAttribute('aria-expanded', 'false'); if (!$('panel').classList.contains('open')) $('shade').classList.remove('open'); }
+  var swiped = false;
 
   /* ---------- a team's season as a list ---------- */
   function renderList() {
@@ -311,6 +361,11 @@ function startPage() {
       };
       sh.appendChild(b);
     }
+    var mt = monthTitle(S.month);
+    $('pmonth').textContent = S.list ? S.team : (S.month.slice(0, 4) === TODAY.slice(0, 4) ? mt.replace(/\s\d{4}$/, '') : mt);
+    var f = [S.list ? '' : S.team, S.home ? 'Home events only' : ''].filter(Boolean).join(' · ');
+    $('pfilter').hidden = !f; $('pfilter').textContent = f;
+    $('pprev').hidden = S.list; $('pnext').hidden = S.list;
     if (S.list) renderList(); else { renderMonth(); if ($('panel').classList.contains('open')) renderPanel(false); }
   }
 
@@ -340,6 +395,26 @@ function startPage() {
     $('shade').onclick = closePanel;
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closePanel(); });
     $('foot').textContent = 'Tonkawa Public Schools · Updated ' + (DATA.updated || '') + ' · Times and places can change; check back before you go.';
+    $('dfoot').textContent = $('foot').textContent;
+    // phone top bar
+    $('ptodaynum').textContent = String(+TODAY.slice(8, 10));
+    $('menubtn').onclick = openMenu; $('ptitle').onclick = openMenu; $('dclose').onclick = closeMenu;
+    $('pprev').onclick = $('prev').onclick; $('pnext').onclick = $('next').onclick;
+    $('ptoday').onclick = function () { S.list = false; $('todaybtn').onclick(); };
+    // Phones: swipe left / right for the next / previous month, like a phone calendar.
+    var tx = null, ty = 0;
+    $('grid').addEventListener('touchstart', function (ev) { var t = ev.touches[0]; tx = t.clientX; ty = t.clientY; swiped = false; }, { passive: true });
+    $('grid').addEventListener('touchend', function (ev) {
+      if (tx == null) return;
+      var t = ev.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        swiped = true; setTimeout(function () { swiped = false; }, 400);
+        S.month = shiftMonth(S.month, dx < 0 ? 1 : -1); render();
+      }
+    }, { passive: true });
+    // Turning the phone or resizing the window redraws the month to fit.
+    var rt = null, wasPhone = phone();
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.list) renderMonth(); if (wasPhone !== phone()) { wasPhone = phone(); closePanel(); } }, 150); });
     render();
   }
   init();
