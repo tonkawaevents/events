@@ -240,6 +240,28 @@ function startPage() {
       return one;
     }).join(' · ').replace(/(HS|MH)\//g, '$1/\u200b'); // "HS/MH" may wrap after the slash on a narrow phone; "G/B" stays together
   }
+  // Phones (Stony, Dec 18): each bar reads like a phone calendar: time, then what it is. The level stays when there's one
+  // ("4pm MH Basketball vs Blackwell") and is left off when both are there ("6pm Wrestling vs Skiatook" = HS/MH).
+  function phoneText(e) {
+    var LV = '(?:HS|MH|MS|JH)(?:\\/(?:HS|MH|MS|JH))*';
+    var t = String(e.t || e.lab || ''), lv = '';
+    var tt = t.match(/,\s*(\d{1,2}:\d{2}\s*[AP]M)\b/i); // a tournament's start time, from its title
+    for (var i = 0; i < 3; i++) { // ", 6:00 PM, HS/MH" at the end
+      var m = t.match(new RegExp(',\\s*(\\d{1,2}:\\d{2}\\s*[AP]M|' + LV + ')\\s*$', 'i'));
+      if (!m) break;
+      if (!/\d/.test(m[1])) lv = m[1];
+      t = t.slice(0, m.index);
+    }
+    var lead = t.match(new RegExp('^(' + LV + ')\\s+', 'i')); // "MH Basketball …"
+    if (lead) { lv = lv || lead[1]; t = t.slice(lead[0].length); }
+    t = t.replace(/\s+-\s+[^@]*$/, '')            // "@ Joe Cole Classic - Cleveland" -> "@ Joe Cole Classic"
+      .replace(/\bDual\s+(?=vs\b|@)/i, '');       // "Wrestling Dual vs" -> "Wrestling vs"
+    // Both levels (HS/MH): left off. One level: kept in front ("MH Basketball vs Blackwell").
+    if (lv && lv.indexOf('/') < 0) t = lv.toUpperCase() + ' ' + t;
+    var tm = String(e.all ? (tt ? tt[1] : '') : e.tm || '').replace(':00', '').replace(/\s*([AP])M$/i, function (x, a) { return a.toLowerCase() + 'm'; });
+    return (tm ? tm + ' ' : '') + t.trim();
+  }
+
   // "@ Perry", "vs Blackwell", "Tournament @ Cleveland"; else the place.
   function brief(e) {
     var m = e.t.match(/\s(vs\.?|@)\s.+$/i), out = m ? m[0].trim() : '';
@@ -276,7 +298,7 @@ function startPage() {
         if (off) b.appendChild(el('span', { cls: 'chip off', title: offText(off), text: small ? 'No School' : offText(off) }));
         var room = off ? max - 1 : max, cut = evs.length > room ? room - 1 : room; // the last line says "+N"
         evs.slice(0, cut).forEach(function (e) {
-          var chip = el('span', { cls: 'chip ' + (e.h ? 'home' : 'away'), text: small ? shortLabel(e.lab) : e.lab, title: e.t });
+          var chip = el('span', { cls: 'chip ' + (e.h ? 'home' : 'away'), text: small ? phoneText(e) : e.lab, title: e.t });
           if (small) { b.appendChild(chip); return; }
           b.appendChild(el('span', { cls: 'dev' }, [chip, el('span', { cls: 'dev-s', title: e.t }, [el('b', { text: e.all ? (e.d === e.e ? 'All day' : 'All day') : e.tm.replace(':00', '').replace(' ', '') }), ' ' + brief(e)])]));
         });
