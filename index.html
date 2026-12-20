@@ -83,7 +83,7 @@
   footer{max-width:1800px;margin:0 auto;padding:0 24px 24px;font-size:13px;color:var(--muted)}
   .shade{display:none}
   /* phone-only pieces (hidden on computers) */
-  .ptop,.dtitle,.dfoot,.dclose{display:none}
+  .ptop,.dtitle,.dfoot,.dclose,.dhint{display:none}
   @media (max-width:860px){
     /* Phones look like a phone calendar app (Stony, Dec 18): a thin top bar, the month filling the screen edge to edge,
        thin grid lines, and each event as a small one-line colored bar. Teams and filters are in the ☰ menu. */
@@ -108,6 +108,7 @@
     .dtitle .logo{width:34px;height:34px;font-size:20px}
     .dtitle .ttl{color:var(--ink);font-size:21px}
     .bar select{width:100%;flex:none}
+    .dhint{display:block;font-size:13px;color:var(--muted);margin-bottom:-6px}
     .bar .nav{display:none}
     .bar .btn,.share{align-self:flex-start}
     .dclose{display:block;margin-top:auto;height:44px;border-radius:10px;border:none;background:var(--black);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
@@ -157,7 +158,8 @@
   <div id="msg" class="err" hidden></div>
   <div class="bar" id="bar">
     <div class="dtitle"><div class="logo cond" aria-hidden="true">T</div><div class="ttl cond">Tonkawa HS/MH Events</div></div>
-    <label class="sr" for="team" style="position:absolute;left:-9999px">Team</label>
+    <div class="dhint">Pick a level and a team to see only their events.</div>
+    <select id="level" aria-label="Level"></select>
     <select id="team" aria-label="Team"></select>
     <label class="chk"><input type="checkbox" id="home"> Home events only</label>
     <button type="button" class="btn" id="listbtn" hidden>List</button>
@@ -191,7 +193,7 @@ var PAGE_URL = location.origin + location.pathname;
 <script>
 function startPage() {
   var DOWS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  var S = { team: '', home: false, month: '', sel: '', list: false };
+  var S = { level: '', team: '', home: false, month: '', sel: '', list: false };
   function $(id) { return document.getElementById(id); }
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -219,48 +221,51 @@ function startPage() {
   function offOn(k) { return OFF.filter(function (e) { return e.d <= k && e.e >= k; })[0] || null; }
   var TODAY = (DATA && DATA.today) || keyOf(new Date());
 
-  // Teams in the dropdown: every team schedule an event is filed under; high school first, then by sport.
-  function teamList() {
+  // The menu (Stony, Dec 20): pick a level (HS / MH), then a team. Boys and girls go together ("Wrestling").
+  // Each event is filed under schedules like "HS Boys Wrestling", "MH G/B Basketball" or "Marching Band" (no level).
+  function parseGroup(g) {
+    var m = String(g).match(/^(HS|MH)\s+(.*)$/), lv = m ? m[1] : '', rest = m ? m[2] : String(g);
+    return { lv: lv, sp: rest.replace(/^(Girls|Boys|G\/B)\s+/, '') };
+  }
+  function allGroups() {
     var seen = {}, out = [];
-    EVENTS.forEach(function (e) { (e.g || []).forEach(function (g) { if (!seen[g]) { seen[g] = true; out.push(g); } }); });
-    // by sport, then HS before MH, then all, girls, boys: HS Wrestling, HS Girls Wrestling, HS Boys Wrestling, MH Wrestling…
-    var rank = function (g) { return /^HS\b/.test(g) ? 0 : /^MH\b/.test(g) ? 1 : 2; };
-    var sex = function (g) { return /^(HS\s+|MH\s+)?Girls\s/.test(g) ? 1 : /^(HS\s+|MH\s+)?Boys\s/.test(g) ? 2 : 0; };
-    var sport = function (g) { return g.replace(/^(HS|MH)\s+/, '').replace(/^(Girls|Boys)\s+/, ''); };
-    return out.sort(function (a, b) { return sport(a) < sport(b) ? -1 : sport(a) > sport(b) ? 1 : rank(a) - rank(b) || sex(a) - sex(b); });
+    EVENTS.forEach(function (e) { (e.g || []).forEach(function (g) { if (!seen[g]) { seen[g] = true; out.push(parseGroup(g)); } }); });
+    return out;
   }
-  // Phones: short sport names so a label fits a day box ("HS Bball", "HS/MH Wrest"); the day's list shows the full name.
-  var SHORT = { 'basketball': 'Bball', 'football': 'Fball', 'baseball': 'Base', 'softball': 'Soft', 'wrestling': 'Wrest', 'cross country': 'XC',
-    'track': 'Track', 'cheer': 'Cheer', 'marching band': 'March Band', 'band': 'Band', 'vocal': 'Vocal', 'academic team': 'Acad', 'student council': 'StuCo',
-    'native american club': 'NAC', 'volleyball': 'Vball', 'soccer': 'Soccer', 'golf': 'Golf' };
-  function shortLabel(lab) {
-    return lab.split(' · ').map(function (one) {
-      var low = one.toLowerCase();
-      for (var k in SHORT) { var i = low.indexOf(k); if (i >= 0 && i + k.length === low.length) return (one.slice(0, i) + SHORT[k]).trim(); }
-      return one;
-    }).join(' · ').replace(/(HS|MH)\//g, '$1/\u200b'); // "HS/MH" may wrap after the slash on a narrow phone; "G/B" stays together
+  function levelList() {
+    var lv = {}; allGroups().forEach(function (p) { if (p.lv) lv[p.lv] = true; });
+    return ['HS', 'MH'].filter(function (x) { return lv[x]; });
   }
-  // Phones (Stony, Dec 18): each bar reads like a phone calendar: time, then what it is. The level stays when there's one
-  // ("4pm MH Basketball vs Blackwell") and is left off when both are there ("6pm Wrestling vs Skiatook" = HS/MH).
+  // Teams with events at a level (a group with no level, e.g. Marching Band, shows under every level).
+  function teamsFor(level) {
+    var seen = {}, out = [];
+    allGroups().forEach(function (p) { if ((!level || !p.lv || p.lv === level) && !seen[p.sp]) { seen[p.sp] = true; out.push(p.sp); } });
+    return out.sort();
+  }
+  var LEVEL_NAME = { HS: 'HS — High School', MH: 'MH — Mid High' };
+  // What's picked, in words and in the link: "MH Wrestling", "MH", "Wrestling", or ''.
+  function pickKey() { return [S.level, S.team].filter(Boolean).join(' '); }
+  function pickLabel() { return S.level && !S.team ? 'All ' + S.level + ' events' : !S.level && S.team ? S.team + ' (HS & MH)' : pickKey(); }
+  // Phones: short sport names on the month's bars (Stony, Dec 20). The menu, the day's details and computers use full names.
+  var SHORT = { 'football': 'FB', 'wrestling': 'WR', 'basketball': 'BB', 'baseball': 'BaseB', 'softball': 'SoftB', 'cross country': 'CC',
+    'track': 'Track', 'cheer': 'Cheer', 'marching band': 'Band', 'band': 'Band', 'vocal': 'Vocal', 'academic team': 'QuizB', 'quiz bowl': 'QuizB',
+    'student council': 'StuCo', 'native american club': 'NAC', 'ffa': 'FFA' };
+  function shortSport(sp) {
+    var low = sp.toLowerCase();
+    for (var k in SHORT) { var i = low.indexOf(k); if (i >= 0 && i + k.length === low.length) return SHORT[k]; }
+    return sp;
+  }
+  // Phones (Stony, Dec 20): each bar is level, sport, opponent: "MH WR @ Barnsdall", "WR vs Skiatook" (HS + MH),
+  // "HS BB vs Blackwell". No time (it's in the day's details). The level is left off when both are there, or when a level
+  // is picked in the menu (every event shown is that level).
   function phoneText(e) {
-    var LV = '(?:HS|MH|MS|JH)(?:\\/(?:HS|MH|MS|JH))*';
-    var t = String(e.t || e.lab || ''), lv = '';
-    var tt = t.match(/,\s*(\d{1,2}:\d{2}\s*[AP]M)\b/i); // a tournament's start time, from its title
-    for (var i = 0; i < 3; i++) { // ", 6:00 PM, HS/MH" at the end
-      var m = t.match(new RegExp(',\\s*(\\d{1,2}:\\d{2}\\s*[AP]M|' + LV + ')\\s*$', 'i'));
-      if (!m) break;
-      if (!/\d/.test(m[1])) lv = m[1];
-      t = t.slice(0, m.index);
-    }
-    var lead = t.match(new RegExp('^(' + LV + ')\\s+', 'i')); // "MH Basketball …"
-    if (lead) { lv = lv || lead[1]; t = t.slice(lead[0].length); }
-    t = t.replace(/\s+-\s+[^@]*$/, '')            // "@ Joe Cole Classic - Cleveland" -> "@ Joe Cole Classic"
-      .replace(/\bDual\s+(?=vs\b|@)/i, '');       // "Wrestling Dual vs" -> "Wrestling vs"
-    // Both levels (HS/MH): left off. One level: kept in front ("MH Basketball vs Blackwell").
-    if (lv && lv.indexOf('/') < 0) t = lv.toUpperCase() + ' ' + t;
-    var tm = String(e.all ? (tt ? tt[1] : '') : e.tm || '').replace(':00', '').replace(/\s*([AP])M$/i, function (x, a) { return a.toLowerCase() + 'm'; });
-    return (tm ? tm + ' ' : '') + t.trim();
+    var lab = String(e.lab || '').split(' · ')[0];
+    var m = lab.match(/^((?:HS|MH)(?:\/(?:HS|MH))*)\s+(.*)$/), lv = m ? m[1] : '', sp = (m ? m[2] : lab).replace(/^(Girls|Boys|G\/B)\s+/, '');
+    var opp = brief(e).replace(/,\s.*$/, '').replace(/\s+-\s+[^@]*$/, '');
+    if (!lab) return e.t;
+    return [lv && lv.indexOf('/') < 0 && !S.level ? lv : '', shortSport(sp), opp].filter(Boolean).join(' ');
   }
+
 
   // "@ Perry", "vs Blackwell", "Tournament @ Cleveland"; else the place.
   function brief(e) {
@@ -270,7 +275,11 @@ function startPage() {
     return out;
   }
   function phone() { return !!(window.matchMedia && window.matchMedia('(max-width:860px)').matches); }
-  function shown(e) { return (!S.team || (e.g || []).indexOf(S.team) >= 0) && (!S.home || e.h); }
+  function shown(e) {
+    if (S.home && !e.h) return false;
+    if (!S.level && !S.team) return true;
+    return (e.g || []).some(function (g) { var p = parseGroup(g); return (!S.level || !p.lv || p.lv === S.level) && (!S.team || p.sp === S.team); });
+  }
   function onDay(k) {
     return EVENTS.filter(function (e) { return shown(e) && e.d <= k && e.e >= k; })
       .sort(function (a, b) { return (a.all ? -1 : a.m) - (b.all ? -1 : b.m); });
@@ -334,7 +343,7 @@ function startPage() {
     var off = offOn(k);
     if (off) p.appendChild(el('div', { cls: 'offbox', text: offText(off) }));
     if (!evs.length) {
-      p.appendChild(el('div', { cls: 'empty', text: S.team || S.home ? 'Nothing for this selection on this day.' : 'No events this day.' }));
+      p.appendChild(el('div', { cls: 'empty', text: pickKey() || S.home ? 'Nothing for this selection on this day.' : 'No events this day.' }));
     }
     evs.forEach(function (e) { p.appendChild(eventBox(e, false)); });
     if (open) { p.classList.add('open'); $('shade').classList.add('open'); try { x.focus({ preventScroll: true }); } catch (e) { /* fine */ } }
@@ -367,14 +376,15 @@ function startPage() {
 
   /* ---------- page ---------- */
   function render() {
-    $('listbtn').hidden = !S.team;
-    if (!S.team) S.list = false;
+    var key = pickKey();
+    $('listbtn').hidden = !key;
+    if (!key) S.list = false;
     $('listbtn').textContent = S.list ? 'Calendar' : 'List';
     $('cal').hidden = S.list; $('nav').hidden = S.list; $('list').hidden = !S.list;
     var sh = clear($('share'));
-    sh.hidden = !S.team || !PAGE_URL;
-    if (S.team && PAGE_URL) {
-      var link = PAGE_URL + '?team=' + encodeURIComponent(S.team);
+    sh.hidden = !key || !PAGE_URL;
+    if (key && PAGE_URL) {
+      var link = PAGE_URL + '?team=' + encodeURIComponent(key);
       var b = el('button', { type: 'button', cls: 'lnk', text: 'Copy link to this schedule' });
       b.onclick = function () {
         var done = function () { b.textContent = 'Link copied'; };
@@ -384,8 +394,8 @@ function startPage() {
       sh.appendChild(b);
     }
     var mt = monthTitle(S.month);
-    $('pmonth').textContent = S.list ? S.team : (S.month.slice(0, 4) === TODAY.slice(0, 4) ? mt.replace(/\s\d{4}$/, '') : mt);
-    var f = [S.list ? '' : S.team, S.home ? 'Home events only' : ''].filter(Boolean).join(' · ');
+    $('pmonth').textContent = S.list ? pickLabel() : (S.month.slice(0, 4) === TODAY.slice(0, 4) ? mt.replace(/\s\d{4}$/, '') : mt);
+    var f = [S.list ? '' : pickLabel(), S.home ? 'Home events only' : ''].filter(Boolean).join(' · ');
     $('pfilter').hidden = !f; $('pfilter').textContent = f;
     $('pprev').hidden = S.list; $('pnext').hidden = S.list;
     if (S.list) renderList(); else { renderMonth(); if ($('panel').classList.contains('open')) renderPanel(false); }
@@ -398,17 +408,33 @@ function startPage() {
       $('bar').hidden = true; $('cal').hidden = true;
       return;
     }
-    var teams = teamList(), sel = $('team');
-    sel.appendChild(el('option', { value: '', text: 'All teams' }));
-    teams.forEach(function (t) { sel.appendChild(el('option', { value: t, text: t })); });
-    if (START_TEAM && teams.indexOf(START_TEAM) >= 0) S.team = START_TEAM;
-    sel.value = S.team;
+    var sel = $('team'), lsel = $('level');
+    lsel.appendChild(el('option', { value: '', text: 'All levels (HS & MH)' }));
+    levelList().forEach(function (x) { lsel.appendChild(el('option', { value: x, text: LEVEL_NAME[x] || x })); });
+    // The team list for the level picked (a team that isn't at the new level goes back to All teams).
+    function fillTeams() {
+      var keep = sel.value || S.team, list = teamsFor(lsel.value);
+      clear(sel).appendChild(el('option', { value: '', text: 'All teams' }));
+      list.forEach(function (t) { sel.appendChild(el('option', { value: t, text: t })); });
+      sel.value = list.indexOf(keep) >= 0 ? keep : '';
+    }
+    // A link's ?team= holds the level and team together: "MH Wrestling", "MH", "Wrestling" (older links: "MH Boys Wrestling").
+    if (START_TEAM) {
+      var sp = parseGroup(START_TEAM);
+      if (!sp.lv && /^(HS|MH)$/.test(START_TEAM)) sp = { lv: START_TEAM, sp: '' };
+      if (levelList().indexOf(sp.lv) >= 0) S.level = sp.lv;
+      if (sp.sp && teamsFor(S.level).indexOf(sp.sp) >= 0) S.team = sp.sp;
+    }
+    lsel.value = S.level; S.team = S.team || ''; sel.value = '';
+    fillTeams(); sel.value = S.team;
     S.month = TODAY.slice(0, 7);
     S.sel = TODAY;
-    sel.onchange = function () {
-      S.team = sel.value; render();
-      try { history.replaceState(null, '', PAGE_URL + (S.team ? '?team=' + encodeURIComponent(S.team) : '')); } catch (e) { /* fine */ }
-    };
+    function changed() {
+      S.level = lsel.value; fillTeams(); S.team = sel.value; render();
+      var k = [S.level, S.team].filter(Boolean).join(' ');
+      try { history.replaceState(null, '', PAGE_URL + (k ? '?team=' + encodeURIComponent(k) : '')); } catch (e) { /* fine */ }
+    }
+    lsel.onchange = changed; sel.onchange = changed;
     $('home').onchange = function () { S.home = $('home').checked; render(); };
     $('listbtn').onclick = function () { S.list = !S.list; render(); };
     $('prev').onclick = function () { S.month = shiftMonth(S.month, -1); render(); };
