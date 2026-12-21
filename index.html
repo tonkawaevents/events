@@ -83,7 +83,8 @@
   footer{max-width:1800px;margin:0 auto;padding:0 24px 24px;font-size:13px;color:var(--muted)}
   .shade{display:none}
   /* phone-only pieces (hidden on computers) */
-  .ptop,.dtitle,.dfoot,.dclose,.dhint{display:none}
+  .ptop,.dtitle,.dfoot,.dclose,.dhint,.pstrip{display:none}
+  .btn.reset{border-color:var(--orange);color:var(--orange-dk);background:#FFF7ED}
   @media (max-width:860px){
     /* Phones look like a phone calendar app (Stony, Dec 18): a thin top bar, the month filling the screen edge to edge,
        thin grid lines, and each event as a small one-line colored bar. Teams and filters are in the ☰ menu. */
@@ -97,7 +98,11 @@
     .ptitle{flex:1;min-width:0;padding-left:2px;cursor:pointer}
     .pbrand{font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--orange-dk);text-transform:uppercase;line-height:1.1}
     .pmonth{font-size:23px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .pfilter{font-size:11px;font-weight:700;color:var(--orange-dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pfilter{display:none}
+    .pstrip:not([hidden]){display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:7px 8px 7px 12px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px}
+    .pstext{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--orange-dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pstrip:not([hidden]) ~ .layout .grid{height:calc(100vh - 110px);height:calc(100dvh - 110px)} /* the month still fits the screen */
+    .preset{flex:none;height:34px;padding:0 12px;border:1px solid var(--orange);border-radius:8px;background:#fff;color:var(--orange-dk);font:700 13px Inter,sans-serif;cursor:pointer}
     .ptoday{position:relative}
     .ptoday i{display:block;width:22px;height:22px;border:2px solid var(--ink);border-top-width:5px;border-radius:4px;font:700 10px/15px Inter,sans-serif;font-style:normal;text-align:center}
     /* the ☰ menu: slides in from the left */
@@ -156,6 +161,7 @@
     <button type="button" class="pbtn sm" id="pnext" aria-label="Next month">›</button>
     <button type="button" class="pbtn ptoday" id="ptoday" aria-label="Go to today"><i id="ptodaynum"></i></button>
   </div>
+  <div class="pstrip" id="pstrip" hidden><span class="pstext" id="pstext"></span><button type="button" class="preset" id="preset">✕ Show all events</button></div>
   <div id="msg" class="err" hidden></div>
   <div class="bar" id="bar">
     <div class="dtitle"><div class="logo cond" aria-hidden="true">T</div><div class="ttl cond">Tonkawa HS/MH Events</div></div>
@@ -163,6 +169,7 @@
     <select id="level" aria-label="Level"></select>
     <select id="team" aria-label="Team"></select>
     <label class="chk"><input type="checkbox" id="home"> Home events only</label>
+    <button type="button" class="btn reset" id="resetbtn" hidden>✕ Show all events</button>
     <button type="button" class="btn" id="listbtn" hidden>List</button>
     <span class="share" id="share" hidden></span>
     <div class="nav" id="nav">
@@ -398,6 +405,10 @@ function startPage() {
     $('pmonth').textContent = S.list ? pickLabel() : (S.month.slice(0, 4) === TODAY.slice(0, 4) ? mt.replace(/\s\d{4}$/, '') : mt);
     var f = [S.list ? '' : pickLabel(), S.home ? 'Home events only' : ''].filter(Boolean).join(' · ');
     $('pfilter').hidden = !f; $('pfilter').textContent = f;
+    // "Show all events": only while a level, team or "Home events only" is picked (Stony, Dec 21)
+    var active = !!key || S.home;
+    $('resetbtn').hidden = !active; $('pstrip').hidden = !active;
+    $('pstext').textContent = 'Showing: ' + [key ? pickLabel() : '', S.home ? 'Home events only' : ''].filter(Boolean).join(' · ');
     $('pprev').hidden = S.list; $('pnext').hidden = S.list;
     if (S.list) renderList(); else { renderMonth(); if ($('panel').classList.contains('open')) renderPanel(false); }
   }
@@ -436,6 +447,12 @@ function startPage() {
       try { history.replaceState(null, '', PAGE_URL + (k ? '?team=' + encodeURIComponent(k) : '')); } catch (e) { /* fine */ }
     }
     lsel.onchange = changed; sel.onchange = changed;
+    function showAll() {
+      lsel.value = ''; sel.value = ''; S.level = ''; S.team = ''; $('home').checked = false; S.home = false; S.list = false;
+      changed();
+      closeMenu(); // phone: close the menu too
+    }
+    $('resetbtn').onclick = showAll; $('preset').onclick = showAll;
     $('home').onchange = function () { S.home = $('home').checked; render(); };
     $('listbtn').onclick = function () { S.list = !S.list; render(); };
     $('prev').onclick = function () { S.month = shiftMonth(S.month, -1); render(); };
