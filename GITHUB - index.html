@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonkawa HS/MH Events</title>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--orange:#EA6A12;--orange-dk:#C2410C;--ink:#18181B;--black:#111111;--line:#E7E5E2;--muted:#57534E;--bg:#F5F4F1}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+  [hidden]{display:none !important}
+  .cond{font-family:'Barlow Condensed',sans-serif;font-weight:700}
+  header{background:var(--black);border-bottom:4px solid var(--orange)}
+  .hdr{max-width:1800px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:9px;background:var(--orange);color:var(--black);display:flex;align-items:center;justify-content:center;font-size:24px}
+  .ttl{color:#fff;font-size:24px;line-height:1}
+  .sub{color:#D6D3D1;font-size:12px;margin-top:3px}
+  main{max-width:1800px;margin:0 auto;padding:16px 24px 28px}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
+  .bar select{height:42px;min-width:200px;border:1px solid #D6D3D1;border-radius:9px;padding:0 10px;font:600 15px Inter,sans-serif;background:#fff;color:var(--ink)}
+  .chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+  .chk input{width:18px;height:18px;accent-color:var(--orange)}
+  .btn{height:40px;padding:0 14px;border:1px solid #D6D3D1;border-radius:9px;background:#fff;font:600 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
+  .btn:hover,.btn:focus-visible{border-color:var(--orange);outline:none}
+  .btn.on{background:var(--black);border-color:var(--black);color:#fff}
+  .nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .nav h2{margin:0;min-width:190px;text-align:center;font-size:28px}
+  .arrow{width:40px;height:40px;border-radius:50%;border:1px solid #D6D3D1;background:#fff;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+  .arrow:hover,.arrow:focus-visible{border-color:var(--orange);color:var(--orange-dk);outline:none}
+  .share{font-size:13px;color:var(--muted)}
+  .lnk{background:none;border:none;padding:0;color:var(--orange-dk);font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:underline}
+  .layout{display:block}
+  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .dh{background:#F0EEEA;padding:8px 6px;font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--muted);text-transform:uppercase;text-align:center}
+  .day{background:#fff;min-height:128px;min-width:0;padding:6px 6px 8px;display:flex;flex-direction:column;gap:4px;border:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .day:hover,.day:focus-visible{background:#FFF7ED;outline:none}
+  .day.out{background:#F7F6F3}
+  .day.out .num{color:#B5B0A8}
+  .day.today{box-shadow:inset 0 0 0 2px var(--orange)}
+  .day.sel{background:#FFEDD5}
+  .num{font:700 14px Inter,sans-serif;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+  .day.today .num{background:var(--orange);color:var(--black)}
+  .chip{display:block;max-width:100%;font-size:11px;font-weight:700;line-height:1.2;padding:2px 5px;border-radius:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip.home{background:var(--orange);color:var(--black);border:1px solid var(--orange)}
+  .chip.away{background:#fff;color:var(--orange-dk);border:1px solid var(--orange)}
+  .more{font-size:11px;font-weight:700;color:var(--muted);padding-left:3px}
+  .day.noschool{background:repeating-linear-gradient(135deg,#EDEBE7 0 8px,#E4E1DC 8px 16px)}
+  .chip.off{background:#3F3F46;color:#fff;border:1px solid #3F3F46;letter-spacing:.3px;white-space:normal}
+  .offbox{background:#3F3F46;color:#fff;font-weight:700;font-size:15px;letter-spacing:.3px;border-radius:8px;padding:10px 12px;margin:6px 0 4px}
+  .panel{display:none;background:#fff;border-radius:14px;padding:16px 20px 18px;position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 32px));max-height:80vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+  .panel.open{display:block}
+  .shade.open{display:block;position:fixed;inset:0;background:rgba(17,17,17,.45);z-index:19}
+  .x{display:block}
+  /* computers: each event in a day box shows its label, then the time and opponent / place */
+  .dev{display:block;min-width:0}
+  .dev-s{display:block;font-size:12px;line-height:1.3;color:var(--ink);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dev-s b{font-weight:700}
+  .panel h3{margin:0 0 4px;font-size:24px}
+  .ph{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .x{display:block;background:none;border:none;font-size:30px;line-height:1;cursor:pointer;color:var(--ink);padding:0 4px}
+  .x:focus-visible{outline:2px solid var(--orange);border-radius:6px}
+  .ev{border-top:1px solid var(--line);padding:12px 0}
+  .ev:first-of-type{border-top:none}
+  .ev-when{font-size:13px;font-weight:700;color:var(--orange-dk)}
+  .ev-t{font-size:16px;font-weight:700;margin-top:2px}
+  .ev-l{font-size:14px;color:var(--muted);margin-top:2px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:20px;margin-top:6px;margin-right:6px}
+  .tag.home{background:var(--orange);color:var(--black)}
+  .tag.away{border:1px solid var(--orange);color:var(--orange-dk)}
+  .games{margin-top:8px;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.55}
+  .games b{display:block;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+  .empty{font-size:14px;color:var(--muted);padding:8px 0}
+  .list{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 18px}
+  .lm{font-size:22px;margin:14px 0 2px}
+  .row{display:flex;flex-wrap:wrap;gap:4px 16px;padding:11px 0;border-top:1px solid var(--line)}
+  .row.past{opacity:.5}
+  .rd{width:120px;flex-shrink:0;font-size:18px;color:var(--orange-dk);line-height:1.2}
+  .rb{flex:1 1 260px;min-width:0}
+  .loading{padding:40px 0;text-align:center;color:var(--muted);font-size:15px}
+  .err{background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:14px 16px;color:#7C2D12}
+  footer{max-width:1800px;margin:0 auto;padding:0 24px 24px;font-size:13px;color:var(--muted)}
+  .shade{display:none}
+  /* phone-only pieces (hidden on computers) */
+  .ptop,.dtitle,.dfoot,.dclose,.dhint,.pstrip{display:none}
+  .btn.reset{border-color:var(--orange);color:var(--orange-dk);background:#FFF7ED}
+  @media (max-width:860px){
+    /* Phones look like a phone calendar app (Stony, Dec 18): a thin top bar, the month filling the screen edge to edge,
+       thin grid lines, and each event as a small one-line colored bar. Teams and filters are in the ☰ menu. */
+    header,footer{display:none}
+    body{background:#fff}
+    main{padding:0}
+    .ptop{display:flex;align-items:center;gap:2px;height:56px;padding:0 6px 0 4px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+    .pbtn{width:44px;height:44px;border:none;background:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;padding:0;font-size:26px;line-height:1}
+    .pbtn:active,.pbtn:focus-visible{background:#F0EEEA;outline:none}
+    .pbtn.sm{width:34px;font-size:28px;color:var(--muted)}
+    .ptitle{flex:1;min-width:0;padding-left:2px;cursor:pointer}
+    .pbrand{font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--orange-dk);text-transform:uppercase;line-height:1.1}
+    .pmonth{font-size:23px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pfilter{display:none}
+    .pstrip:not([hidden]){display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:7px 8px 7px 12px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px}
+    .pstext{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--orange-dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pstrip:not([hidden]) ~ .layout .grid{height:calc(100vh - 110px);height:calc(100dvh - 110px)} /* the month still fits the screen */
+    .preset{flex:none;height:34px;padding:0 12px;border:1px solid var(--orange);border-radius:8px;background:#fff;color:var(--orange-dk);font:700 13px Inter,sans-serif;cursor:pointer}
+    .ptoday{position:relative}
+    .ptoday i{display:block;width:22px;height:22px;border:2px solid var(--ink);border-top-width:5px;border-radius:4px;font:700 10px/15px Inter,sans-serif;font-style:normal;text-align:center}
+    /* the ☰ menu: slides in from the left */
+    .bar{position:fixed;z-index:30;left:0;top:0;bottom:0;width:min(320px,86vw);margin:0;background:#fff;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:14px;padding:18px 18px 20px;
+      box-shadow:8px 0 40px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .2s;visibility:hidden;overflow:auto}
+    .bar.open{transform:none;visibility:visible}
+    .dtitle{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+    .dtitle .logo{width:34px;height:34px;font-size:20px}
+    .dtitle .ttl{color:var(--ink);font-size:21px}
+    .bar select{width:100%;flex:none}
+    .dhint{display:block;font-size:13px;color:var(--muted);margin-bottom:-6px}
+    .bar .nav{display:none}
+    .bar .btn,.share{align-self:flex-start}
+    .dclose{display:block;margin-top:auto;height:44px;border-radius:10px;border:none;background:var(--black);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+    .dfoot{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+    /* the month: fills the screen below the top bar */
+    .grid{border:none;border-radius:0;gap:0;background:#fff;height:calc(100vh - 56px);height:calc(100dvh - 56px);grid-template-rows:22px}
+    .dh{background:#fff;font-size:11px;font-weight:600;letter-spacing:0;padding:4px 0 0;color:var(--muted);border-bottom:1px solid var(--line)}
+    .day{min-height:0;overflow:hidden;padding:2px 1px 0;gap:1px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);align-items:stretch}
+    .day:nth-child(7n){border-right:none}
+    .day.out{background:#fff}
+    .day.out .num{color:#B5B0A8}
+    .day.today{box-shadow:none}
+    .day.sel{background:#FFF4EA}
+    .num{font:600 12px Inter,sans-serif;width:20px;height:20px;margin:0 auto 1px;flex:none}
+    .chip{font-size:9.5px;font-weight:600;line-height:1.25;padding:1px 2px;border-radius:3px;white-space:nowrap;text-overflow:clip;max-height:none;flex:none}
+    .chip.away{background:#FFF7ED}
+    /* "No School" on one line (Stony, Dec 20): the text shrinks with the screen's width so it always fits a day box */
+    .chip.off{font-size:clamp(7px,2.25vw,9.5px);font-weight:700;letter-spacing:-.1px;padding:1px 1px;white-space:nowrap;overflow:visible;text-align:center;line-height:1.25}
+    .more{font-size:9.5px;line-height:1.2;padding-left:2px;flex:none}
+    .day.noschool{background:repeating-linear-gradient(135deg,#F2F0EC 0 7px,#E9E6E1 7px 14px)}
+    .list{border:none;border-radius:0;padding:4px 14px 20px}
+    .panel{display:block;left:0;right:0;bottom:0;top:auto;width:auto;max-height:78vh;border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .2s;visibility:hidden}
+    .panel.open{transform:none;visibility:visible}
+  }
+  @media (max-width:860px) and (prefers-reduced-motion: reduce){.bar{transition:none}}
+  @media (max-width:340px){ /* the smallest phones */
+    .chip,.more{font-size:9px}
+    .pmonth{font-size:21px}
+  }
+  @media (prefers-reduced-motion: reduce){.panel{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr">
+    <div class="logo cond" aria-hidden="true">T</div>
+    <div><div class="ttl cond">Tonkawa HS/MH Events</div><div class="sub">Games, meets and performances</div></div>
+  </div>
+</header>
+<main>
+  <div class="ptop" id="ptop">
+    <button type="button" class="pbtn" id="menubtn" aria-label="Teams and filters" aria-controls="bar" aria-expanded="false">☰</button>
+    <div class="ptitle" id="ptitle"><div class="pbrand">Tonkawa HS/MH Events</div><div class="pmonth cond" id="pmonth"></div><div class="pfilter" id="pfilter" hidden></div></div>
+    <button type="button" class="pbtn sm" id="pprev" aria-label="Previous month">‹</button>
+    <button type="button" class="pbtn sm" id="pnext" aria-label="Next month">›</button>
+    <button type="button" class="pbtn ptoday" id="ptoday" aria-label="Go to today"><i id="ptodaynum"></i></button>
+  </div>
+  <div class="pstrip" id="pstrip" hidden><span class="pstext" id="pstext"></span><button type="button" class="preset" id="preset">✕ Show all events</button></div>
+  <div id="msg" class="err" hidden></div>
+  <div class="bar" id="bar">
+    <div class="dtitle"><div class="logo cond" aria-hidden="true">T</div><div class="ttl cond">Tonkawa HS/MH Events</div></div>
+    <div class="dhint">Pick a level and a team to see only their events.</div>
+    <select id="level" aria-label="Level"></select>
+    <select id="team" aria-label="Team"></select>
+    <label class="chk"><input type="checkbox" id="home"> Home events only</label>
+    <button type="button" class="btn reset" id="resetbtn" hidden>✕ Show all events</button>
+    <button type="button" class="btn" id="listbtn" hidden>List</button>
+    <span class="share" id="share" hidden></span>
+    <div class="nav" id="nav">
+      <button type="button" class="arrow" id="prev" aria-label="Previous month">‹</button>
+      <h2 class="cond" id="month"></h2>
+      <button type="button" class="arrow" id="next" aria-label="Next month">›</button>
+      <button type="button" class="btn" id="todaybtn">Today</button>
+    </div>
+    <div class="dfoot" id="dfoot"></div>
+    <button type="button" class="dclose" id="dclose">Done</button>
+  </div>
+  <div class="layout" id="cal">
+    <div class="grid" id="grid" role="grid" aria-label="Calendar"></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <div class="list" id="list" hidden></div>
+</main>
+<div class="shade" id="shade"></div>
+<footer id="foot"></footer>
+
+<script>
+/* Tonkawa HS/MH Events, for GitHub Pages (or any website).
+ * The events come from the public page's script: its web app link (Deploy > Manage deployments) is below. */
+var EVENTS_URL = 'https://script.google.com/macros/s/AKfycbxK2lhsh0_GWmg9hXnT4KcHD8qlcNdLcXJrNBtsgTbUAIBgq09YerXejD-XH4BPVac/exec';
+var DATA = null;
+var START_TEAM = new URLSearchParams(location.search).get('team') || '';
+var PAGE_URL = location.origin + location.pathname;
+</script>
+<script>
+function startPage() {
+  var DOWS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var S = { level: '', team: '', home: false, month: '', sel: '', list: false };
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k]; else if (k === 'cls') n.className = attrs[k]; else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function pad(n) { return ('0' + n).slice(-2); }
+  function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dateOf(k) { return new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)); }
+  function addDays(k, n) { var d = dateOf(k); d.setDate(d.getDate() + n); return keyOf(d); }
+  function longDate(k) { return dateOf(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
+  function shortDate(k) { return dateOf(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function monthTitle(mk) { return dateOf(mk + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); }
+  function shiftMonth(mk, n) { var d = dateOf(mk + '-01'); d.setMonth(d.getMonth() + n); return keyOf(d).slice(0, 7); }
+
+  var ALL = (DATA && DATA.events) || [];
+  var EVENTS = ALL.filter(function (e) { return !e.off; });
+  var OFF = ALL.filter(function (e) { return e.off; }); // no-school days: shown whatever team is picked
+  // "NO SCHOOL – PD Day", "NO SCHOOL – Christmas Break", or just "NO SCHOOL"
+  function offText(off) { return 'NO SCHOOL' + (/^no school$/i.test(off.t) ? '' : ' – ' + off.t); }
+  function offOn(k) { return OFF.filter(function (e) { return e.d <= k && e.e >= k; })[0] || null; }
+  var TODAY = (DATA && DATA.today) || keyOf(new Date());
+
+  // The menu (Stony, Dec 20): pick a level (HS / MH), then a team. Boys and girls go together ("Wrestling").
+  // Each event is filed under schedules like "HS Boys Wrestling", "MH G/B Basketball" or "Marching Band" (no level).
+  function parseGroup(g) {
+    var m = String(g).match(/^(HS|MH)\s+(.*)$/), lv = m ? m[1] : '', rest = m ? m[2] : String(g);
+    return { lv: lv, sp: rest.replace(/^(Girls|Boys|G\/B)\s+/, '') };
+  }
+  function allGroups() {
+    var seen = {}, out = [];
+    EVENTS.forEach(function (e) { (e.g || []).forEach(function (g) { if (!seen[g]) { seen[g] = true; out.push(parseGroup(g)); } }); });
+    return out;
+  }
+  function levelList() {
+    var lv = {}; allGroups().forEach(function (p) { if (p.lv) lv[p.lv] = true; });
+    return ['HS', 'MH'].filter(function (x) { return lv[x]; });
+  }
+  // Teams with events at a level (a group with no level, e.g. Marching Band, shows under every level).
+  function teamsFor(level) {
+    var seen = {}, out = [];
+    allGroups().forEach(function (p) { if ((!level || !p.lv || p.lv === level) && !seen[p.sp]) { seen[p.sp] = true; out.push(p.sp); } });
+    return out.sort();
+  }
+  var LEVEL_NAME = { HS: 'HS — High School', MH: 'MH — Mid High' };
+  // What's picked, in words and in the link: "MH Wrestling", "MH", "Wrestling", or ''.
+  function pickKey() { return [S.level, S.team].filter(Boolean).join(' '); }
+  function pickLabel() { return S.level && !S.team ? 'All ' + S.level + ' events' : !S.level && S.team ? S.team + ' (HS & MH)' : pickKey(); }
+  // Phones: short sport names on the month's bars (Stony, Dec 20). The menu, the day's details and computers use full names.
+  var SHORT = { 'football': 'FB', 'wrestling': 'WR', 'basketball': 'BB', 'baseball': 'BaseB', 'softball': 'SoftB', 'cross country': 'CC',
+    'track': 'Track', 'cheer': 'Cheer', 'marching band': 'Band', 'band': 'Band', 'vocal': 'Vocal', 'academic team': 'QuizB', 'quiz bowl': 'QuizB',
+    'student council': 'StuCo', 'native american club': 'NAC', 'ffa': 'FFA' };
+  function shortSport(sp) {
+    var low = sp.toLowerCase();
+    for (var k in SHORT) { var i = low.indexOf(k); if (i >= 0 && i + k.length === low.length) return SHORT[k]; }
+    return sp;
+  }
+  // Phones (Stony, Dec 20): each bar is level, sport, opponent: "MH WR @ Barnsdall", "WR vs Skiatook" (HS + MH),
+  // "HS BB vs Blackwell". No time (it's in the day's details). The level is left off when both are there, or when a level
+  // is picked in the menu (every event shown is that level).
+  function phoneText(e) {
+    var lab = String(e.lab || '').split(' · ')[0];
+    var m = lab.match(/^((?:HS|MH)(?:\/(?:HS|MH))*)\s+(.*)$/), lv = m ? m[1] : '', sp = (m ? m[2] : lab).replace(/^(Girls|Boys|G\/B)\s+/, '');
+    var opp = brief(e).replace(/,\s.*$/, '').replace(/\s+-\s+[^@]*$/, '');
+    if (!lab) return e.t;
+    return [lv && lv.indexOf('/') < 0 && !S.level ? lv : '', shortSport(sp), opp].filter(Boolean).join(' ');
+  }
+
+
+  // "@ Perry", "vs Blackwell", "Tournament @ Cleveland"; else the place.
+  function brief(e) {
+    var m = e.t.match(/\s(vs\.?|@)\s.+$/i), out = m ? m[0].trim() : '';
+    if (!out) out = e.t.replace(e.lab, '').trim() || e.loc;
+    if (/tournament/i.test(e.t) && !/tournament/i.test(out)) out = 'Tournament ' + out;
+    return out;
+  }
+  function phone() { return !!(window.matchMedia && window.matchMedia('(max-width:860px)').matches); }
+  function shown(e) {
+    if (S.home && !e.h) return false;
+    if (!S.level && !S.team) return true;
+    return (e.g || []).some(function (g) { var p = parseGroup(g); return (!S.level || !p.lv || p.lv === S.level) && (!S.team || p.sp === S.team); });
+  }
+  function onDay(k) {
+    return EVENTS.filter(function (e) { return shown(e) && e.d <= k && e.e >= k; })
+      .sort(function (a, b) { return (a.all ? -1 : a.m) - (b.all ? -1 : b.m); });
+  }
+
+  /* ---------- month ---------- */
+  function renderMonth() {
+    $('month').textContent = monthTitle(S.month);
+    var grid = clear($('grid'));
+    var small = phone();
+    DOWS.forEach(function (d) { grid.appendChild(el('div', { cls: 'dh', role: 'columnheader', 'aria-label': d, text: small ? d.charAt(0) : d })); });
+    var first = S.month + '-01', lead = dateOf(first).getDay(), start = addDays(first, -lead);
+    var last = keyOf(new Date(+S.month.slice(0, 4), +S.month.slice(5, 7), 0));
+    var weeks = Math.ceil((lead + +last.slice(8, 10)) / 7);
+    // Phones: the weeks share the screen's height; as many one-line bars as fit in a day (about 16px each).
+    grid.style.gridTemplateRows = small ? '22px repeat(' + weeks + ', minmax(0, 1fr))' : '';
+    var rowH = ((window.innerHeight || 700) - 56 - 22) / weeks;
+    var max = small ? Math.max(2, Math.min(6, Math.floor((rowH - 24) / 15))) : 4;
+    for (var i = 0; i < weeks * 7; i++) {
+      (function (k) {
+        var evs = onDay(k), off = offOn(k);
+        var b = el('button', { type: 'button', cls: 'day' + (k.slice(0, 7) === S.month ? '' : ' out') + (k === TODAY ? ' today' : '') + (k === S.sel ? ' sel' : '') + (off ? ' noschool' : ''),
+          'aria-label': longDate(k) + (off ? ', no school' : '') + (evs.length ? ', ' + evs.length + ' event' + (evs.length === 1 ? '' : 's') : off ? '' : ', no events') }, [
+          el('span', { cls: 'num', text: String(+k.slice(8, 10)) })]);
+        if (off) b.appendChild(el('span', { cls: 'chip off', title: offText(off), text: small ? 'No School' : offText(off) }));
+        var room = off ? max - 1 : max, cut = evs.length > room ? room - 1 : room; // the last line says "+N"
+        evs.slice(0, cut).forEach(function (e) {
+          var chip = el('span', { cls: 'chip ' + (e.h ? 'home' : 'away'), text: small ? phoneText(e) : e.lab, title: e.t });
+          if (small) { b.appendChild(chip); return; }
+          b.appendChild(el('span', { cls: 'dev' }, [chip, el('span', { cls: 'dev-s', title: e.t }, [el('b', { text: e.all ? (e.d === e.e ? 'All day' : 'All day') : e.tm.replace(':00', '').replace(' ', '') }), ' ' + brief(e)])]));
+        });
+        if (evs.length > cut) b.appendChild(el('span', { cls: 'more', text: '+' + (evs.length - cut) + (small ? '' : ' more') }));
+        b.onclick = function () { if (swiped) return; S.sel = k; renderMonth(); renderPanel(true); };
+        grid.appendChild(b);
+      })(addDays(start, i));
+    }
+  }
+
+  /* ---------- one day's events ---------- */
+  function eventBox(e, withDate) {
+    var when = e.all ? (e.d === e.e ? 'All day' : shortDate(e.d) + ' – ' + shortDate(e.e)) : e.tm;
+    var box = el('div', { cls: 'ev' }, [
+      el('div', { cls: 'ev-when', text: (withDate && !e.all ? shortDate(e.d) + ' · ' : withDate && e.d === e.e ? shortDate(e.d) + ' · ' : '') + when }),
+      el('div', { cls: 'ev-t', text: e.t }),
+      e.loc ? el('div', { cls: 'ev-l', text: e.loc }) : null,
+      el('span', { cls: 'tag ' + (e.h ? 'home' : 'away'), text: e.h ? 'HOME' : 'AWAY' }),
+      el('span', { cls: 'tag away', style: 'border-color:#D6D3D1;color:var(--muted)', text: e.lab })
+    ]);
+    if (e.desc) {
+      var lines = e.desc.split('\n').filter(Boolean), g = el('div', { cls: 'games' }, [el('b', { text: 'Game times' })]);
+      lines.forEach(function (l) { if (l !== 'Game times') g.appendChild(el('div', { text: l.replace(/^Game times:\s*/, '') })); });
+      box.appendChild(g);
+    }
+    return box;
+  }
+  function renderPanel(open) {
+    var p = clear($('panel')), k = S.sel || TODAY, evs = onDay(k);
+    var x = el('button', { type: 'button', cls: 'x', 'aria-label': 'Close', text: '×' });
+    x.onclick = closePanel;
+    p.appendChild(el('div', { cls: 'ph' }, [el('h3', { cls: 'cond', text: longDate(k) }), x]));
+    var off = offOn(k);
+    if (off) p.appendChild(el('div', { cls: 'offbox', text: offText(off) }));
+    if (!evs.length) {
+      p.appendChild(el('div', { cls: 'empty', text: pickKey() || S.home ? 'Nothing for this selection on this day.' : 'No events this day.' }));
+    }
+    evs.forEach(function (e) { p.appendChild(eventBox(e, false)); });
+    if (open) { p.classList.add('open'); $('shade').classList.add('open'); try { x.focus({ preventScroll: true }); } catch (e) { /* fine */ } }
+  }
+  function closePanel() { $('panel').classList.remove('open'); closeMenu(); }
+  // Phones: the ☰ menu (team, home only, list, copy link)
+  function openMenu() { $('bar').classList.add('open'); $('shade').classList.add('open'); $('menubtn').setAttribute('aria-expanded', 'true'); try { $('team').focus({ preventScroll: true }); } catch (e) { /* fine */ } }
+  function closeMenu() { $('bar').classList.remove('open'); $('menubtn').setAttribute('aria-expanded', 'false'); if (!$('panel').classList.contains('open')) $('shade').classList.remove('open'); }
+  var swiped = false;
+
+  /* ---------- a team's season as a list ---------- */
+  function renderList() {
+    var box = clear($('list')), evs = EVENTS.filter(shown), cur = '';
+    if (!evs.length) box.appendChild(el('div', { cls: 'empty', text: 'No events listed yet.' }));
+    evs.forEach(function (e) {
+      var mk = e.d.slice(0, 7);
+      if (mk !== cur) { cur = mk; box.appendChild(el('div', { cls: 'lm cond', text: monthTitle(mk) })); }
+      var when = e.all ? (e.d === e.e ? 'All day' : 'Through ' + shortDate(e.e)) : e.tm;
+      var games = e.desc ? e.desc.split('\n').filter(function (l) { return l && l !== 'Game times'; }).map(function (l) { return l.replace(/^Game times:\s*/, ''); }).join(' · ') : '';
+      box.appendChild(el('div', { cls: 'row' + (e.e < TODAY ? ' past' : '') }, [
+        el('div', { cls: 'rd cond', text: shortDate(e.d) }),
+        el('div', { cls: 'rb' }, [
+          el('div', { cls: 'ev-t', style: 'margin:0', text: e.t }),
+          el('div', { cls: 'ev-l', text: [when, e.loc, e.h ? 'Home' : 'Away'].filter(Boolean).join(' · ') }),
+          games ? el('div', { cls: 'ev-l', text: 'Game times: ' + games }) : null
+        ])
+      ]));
+    });
+  }
+
+  /* ---------- page ---------- */
+  function render() {
+    var key = pickKey();
+    $('listbtn').hidden = !key;
+    if (!key) S.list = false;
+    $('listbtn').textContent = S.list ? 'Calendar' : 'List';
+    $('cal').hidden = S.list; $('nav').hidden = S.list; $('list').hidden = !S.list;
+    var sh = clear($('share'));
+    sh.hidden = !key || !PAGE_URL;
+    if (key && PAGE_URL) {
+      var link = PAGE_URL + '?team=' + encodeURIComponent(key);
+      var b = el('button', { type: 'button', cls: 'lnk', text: 'Copy link to this schedule' });
+      b.onclick = function () {
+        var done = function () { b.textContent = 'Link copied'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { window.prompt('Copy this link:', link); });
+        else window.prompt('Copy this link:', link);
+      };
+      sh.appendChild(b);
+    }
+    var mt = monthTitle(S.month);
+    $('pmonth').textContent = S.list ? pickLabel() : (S.month.slice(0, 4) === TODAY.slice(0, 4) ? mt.replace(/\s\d{4}$/, '') : mt);
+    var f = [S.list ? '' : pickLabel(), S.home ? 'Home events only' : ''].filter(Boolean).join(' · ');
+    $('pfilter').hidden = !f; $('pfilter').textContent = f;
+    // "Show all events": only while a level, team or "Home events only" is picked (Stony, Dec 21)
+    var active = !!key || S.home;
+    $('resetbtn').hidden = !active; $('pstrip').hidden = !active;
+    $('pstext').textContent = 'Showing: ' + [key ? pickLabel() : '', S.home ? 'Home events only' : ''].filter(Boolean).join(' · ');
+    $('pprev').hidden = S.list; $('pnext').hidden = S.list;
+    if (S.list) renderList(); else { renderMonth(); if ($('panel').classList.contains('open')) renderPanel(false); }
+  }
+
+  function init() {
+    if (!DATA || DATA.error) {
+      $('msg').hidden = false;
+      $('msg').textContent = 'The events calendar isn\'t available right now. Please try again later.';
+      $('bar').hidden = true; $('cal').hidden = true;
+      return;
+    }
+    var sel = $('team'), lsel = $('level');
+    lsel.appendChild(el('option', { value: '', text: 'All levels (HS & MH)' }));
+    levelList().forEach(function (x) { lsel.appendChild(el('option', { value: x, text: LEVEL_NAME[x] || x })); });
+    // The team list for the level picked (a team that isn't at the new level goes back to All teams).
+    function fillTeams() {
+      var keep = sel.value || S.team, list = teamsFor(lsel.value);
+      clear(sel).appendChild(el('option', { value: '', text: 'All teams' }));
+      list.forEach(function (t) { sel.appendChild(el('option', { value: t, text: t })); });
+      sel.value = list.indexOf(keep) >= 0 ? keep : '';
+    }
+    // A link's ?team= holds the level and team together: "MH Wrestling", "MH", "Wrestling" (older links: "MH Boys Wrestling").
+    if (START_TEAM) {
+      var sp = parseGroup(START_TEAM);
+      if (!sp.lv && /^(HS|MH)$/.test(START_TEAM)) sp = { lv: START_TEAM, sp: '' };
+      if (levelList().indexOf(sp.lv) >= 0) S.level = sp.lv;
+      if (sp.sp && teamsFor(S.level).indexOf(sp.sp) >= 0) S.team = sp.sp;
+    }
+    lsel.value = S.level; S.team = S.team || ''; sel.value = '';
+    fillTeams(); sel.value = S.team;
+    S.month = TODAY.slice(0, 7);
+    S.sel = TODAY;
+    function changed() {
+      S.level = lsel.value; fillTeams(); S.team = sel.value; render();
+      var k = [S.level, S.team].filter(Boolean).join(' ');
+      try { history.replaceState(null, '', PAGE_URL + (k ? '?team=' + encodeURIComponent(k) : '')); } catch (e) { /* fine */ }
+    }
+    lsel.onchange = changed; sel.onchange = changed;
+    function showAll() {
+      lsel.value = ''; sel.value = ''; S.level = ''; S.team = ''; $('home').checked = false; S.home = false; S.list = false;
+      changed();
+      closeMenu(); // phone: close the menu too
+    }
+    $('resetbtn').onclick = showAll; $('preset').onclick = showAll;
+    $('home').onchange = function () { S.home = $('home').checked; render(); };
+    $('listbtn').onclick = function () { S.list = !S.list; render(); };
+    $('prev').onclick = function () { S.month = shiftMonth(S.month, -1); render(); };
+    $('next').onclick = function () { S.month = shiftMonth(S.month, 1); render(); };
+    $('todaybtn').onclick = function () { S.month = TODAY.slice(0, 7); S.sel = TODAY; render(); };
+    $('shade').onclick = closePanel;
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closePanel(); });
+    $('foot').textContent = 'Tonkawa Public Schools · Updated ' + (DATA.updated || '') + ' · Times and places can change; check back before you go.';
+    $('dfoot').textContent = $('foot').textContent;
+    // phone top bar
+    $('ptodaynum').textContent = String(+TODAY.slice(8, 10));
+    $('menubtn').onclick = openMenu; $('ptitle').onclick = openMenu; $('dclose').onclick = closeMenu;
+    $('pprev').onclick = $('prev').onclick; $('pnext').onclick = $('next').onclick;
+    $('ptoday').onclick = function () { S.list = false; $('todaybtn').onclick(); };
+    // Phones: swipe left / right for the next / previous month, like a phone calendar.
+    var tx = null, ty = 0;
+    $('grid').addEventListener('touchstart', function (ev) { var t = ev.touches[0]; tx = t.clientX; ty = t.clientY; swiped = false; }, { passive: true });
+    $('grid').addEventListener('touchend', function (ev) {
+      if (tx == null) return;
+      var t = ev.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        swiped = true; setTimeout(function () { swiped = false; }, 400);
+        S.month = shiftMonth(S.month, dx < 0 ? 1 : -1); render();
+      }
+    }, { passive: true });
+    // Turning the phone or resizing the window redraws the month to fit.
+    var rt = null, wasPhone = phone();
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.list) renderMonth(); if (wasPhone !== phone()) { wasPhone = phone(); closePanel(); } }, 150); });
+    render();
+  }
+  init();
+}
+// Load the events, then draw the page.
+(function () {
+  var msg = document.getElementById('msg');
+  msg.hidden = false; msg.className = 'loading'; msg.textContent = 'Loading events…';
+  var url = EVENTS_URL + (EVENTS_URL.indexOf('?') >= 0 ? '&' : '?') + 'format=json';
+  fetch(url, { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
+    DATA = d; msg.hidden = true; msg.className = 'err'; startPage();
+  }).catch(function () {
+    DATA = { error: 'load' }; msg.className = 'err'; startPage();
+  });
+})();
+</script>
+</body>
+</html>
