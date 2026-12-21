@@ -125,7 +125,8 @@
     .num{font:600 12px Inter,sans-serif;width:20px;height:20px;margin:0 auto 1px;flex:none}
     .chip{font-size:9.5px;font-weight:600;line-height:1.25;padding:1px 2px;border-radius:3px;white-space:nowrap;text-overflow:clip;max-height:none;flex:none}
     .chip.away{background:#FFF7ED}
-    .chip.off{font-size:9.5px;font-weight:700;letter-spacing:0;padding:1px 2px;white-space:normal;text-align:center;line-height:1.15} /* "No School" never cut off */
+    /* "No School" on one line (Stony, Dec 20): the text shrinks with the screen's width so it always fits a day box */
+    .chip.off{font-size:clamp(7px,2.25vw,9.5px);font-weight:700;letter-spacing:-.1px;padding:1px 1px;white-space:nowrap;overflow:visible;text-align:center;line-height:1.25}
     .more{font-size:9.5px;line-height:1.2;padding-left:2px;flex:none}
     .day.noschool{background:repeating-linear-gradient(135deg,#F2F0EC 0 7px,#E9E6E1 7px 14px)}
     .list{border:none;border-radius:0;padding:4px 14px 20px}
@@ -134,7 +135,7 @@
   }
   @media (max-width:860px) and (prefers-reduced-motion: reduce){.bar{transition:none}}
   @media (max-width:340px){ /* the smallest phones */
-    .chip,.chip.off,.more{font-size:9px}
+    .chip,.more{font-size:9px}
     .pmonth{font-size:21px}
   }
   @media (prefers-reduced-motion: reduce){.panel{transition:none}}
